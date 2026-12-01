@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Citirea schemelor electronice · EIAV-DS-33</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Citirea schemelor electronice</h1>
+      <p class="lead">Șase module interactive, de la simbolul componentei la depanarea unui circuit de aeronavă. Intri cu ID-ul primit de la profesor, parcurgi fișele în ordine și răspunzi la întrebările de verificare. Progresul se salvează automat.</p>
+    </div>
+    <div class="cart">
+      <div>Disciplina</div><div>Măsurări electrice și electronice</div>
+      <div>Tematica</div><div>Măsurări electrice și electronice la bordul aeronavelor</div>
+      <div>Cod</div><div>EIAV-DS-33</div>
+      <div>Conținut</div><div>6 module · 125 de fișe</div>
+    </div>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <form class="gate hidden" id="gate" autocomplete="off">
+    <h2>Intră cu ID-ul tău</h2>
+    <p style="font-size:14.5px;color:var(--mut)">ID-ul (un număr) îl primești de la profesor. Îl folosești pe orice calculator sau telefon; progresul te urmează. Scrie-l cu atenție: progresul se înregistrează pe ID-ul introdus.</p>
+    <label for="gCod">ID student</label><input id="gCod" required inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" spellcheck="false" placeholder="de exemplu 27" style="max-width:160px">
+    <div class="row" style="margin-top:14px"><button class="pri" type="submit" id="gBtn">Intră</button></div>
+    <div class="err" id="gErr" role="alert"></div>
+  </form>
+
+  <div id="home" class="hidden">
+    <div class="who"><span>Student: <b id="wNume"></b> <span id="wCod"></span></span><span id="wSync" role="status"></span><button type="button" id="out">Ieșire</button></div>
+    <div class="mods" id="mods"></div>
+    <section style="margin-top:28px">
+      <h2>Situația ta</h2>
+      <p style="max-width:80ch">Un modul e terminat când toate fișele sunt parcurse (fiecare fișă stă pe ecran cel puțin 4 secunde) și ai răspuns la toate întrebările. La fiecare întrebare rămâne înregistrată prima încercare.</p>
+      <div id="sumAll" class="met" style="max-width:560px"></div>
+    </section>
+  </div>
+</div></main>
+
+<footer class="band"><div class="wrap">Academia Tehnică Militară „Ferdinand I” · Facultatea de Aeronave și Autovehicule Militare · program de licență Echipamente și instalații de aviație</div></footer>
+
+<div id="view" role="dialog" aria-label="Modul">
+  <div class="vbar"><button type="button" id="back">← Cuprins</button><span class="t" id="vT"></span><span class="p" id="vP"></span></div>
+  <iframe id="fr" title="Modul"></iframe>
+</div>
+
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<script>
+let ST=null,SES=null,dirty=false,saveT=null,saving=false;
+const mm=k=>(ST.m[k]=ST.m[k]||{v:[],x:[],a:{},s:[]});
+function summary(){const m=MODS.map(M=>{const s=stat(ST.m[M.k],M.k);return `${s.v}/${s.S} fișe · ${s.c}/${s.Q} corect${s.done?' · complet':''}`;});const a=statAll(ST.m);
+  return {m,v:a.v+'/'+a.S,c:a.c+'/'+a.Q,dn:a.dn+'/6'};}
+function rec(k,d){const m=mm(k);let ch=false;const n=d.n;
+  if(d.ev==='seen'&&!m.v.includes(n)){m.v.push(n);ch=true;}
+  if(d.ev==='act'&&!m.x.includes(n)){m.x.push(n);ch=true;}
+  if(d.ev==='sol'&&!m.s.includes(d.key)){m.s.push(d.key);ch=true;}
+  if(d.ev==='ans'&&typeof d.key==='string'&&INV[k].keys.includes(d.key)){const cur=m.a[d.key];const sol=m.s.includes(d.key)?'s':'';
+    if(!cur){m.a[d.key]=(d.ok?'c':'g')+sol;ch=true;}else if(cur[0]==='g'&&d.ok){m.a[d.key]='r'+cur.slice(1)+(cur.includes('s')?'':sol);ch=true;}}
+  if(ch){ST.t=Date.now();LS.set('edb.st.'+SES.id,ST);dirty=true;clearTimeout(saveT);saveT=setTimeout(save,3000);sync('pending');}return ch;}
+async function save(){if(!dirty||!SES)return;if(saving){saveT=setTimeout(save,2000);return;}saving=true;dirty=false;
+  try{const r=await api({a:'save',id:SES.id,st:ST,sum:summary()});if(!r.ok)throw new Error(r.err);sync('ok');}
+  catch(e){dirty=true;sync('err');clearTimeout(saveT);saveT=setTimeout(save,20000);}saving=false;}
+function beacon(){if(!dirty||!SES||!navigator.sendBeacon||!SCRIPT_URL.startsWith('https://'))return;
+  try{navigator.sendBeacon(SCRIPT_URL,new Blob([JSON.stringify({a:'save',id:SES.id,st:ST,sum:summary()})],{type:'text/plain'}));}catch(e){}}
+addEventListener('pagehide',beacon);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')beacon();});
+function sync(s){const w=$('wSync');if(!w)return;w.className=s==='ok'?'ok':s==='err'?'bad':'mid';
+  w.textContent=s==='ok'?'● progres salvat':s==='err'?'⚠ progresul nu s-a putut salva acum; se reîncearcă automat (nu închide pagina)':'● se salvează…';}
+function merge(a,b){/* a: de pe server, b: local */const o={m:{},t:Math.max(a.t||0,b.t||0)};
+  MODS.forEach(M=>{const x=(a.m||{})[M.k]||{},y=(b.m||{})[M.k]||{};const z={v:[...new Set([...(x.v||[]),...(y.v||[])])],x:[...new Set([...(x.x||[]),...(y.x||[])])],s:[...new Set([...(x.s||[]),...(y.s||[])])],a:Object.assign({},y.a||{})};
+    Object.entries(x.a||{}).forEach(([k,v])=>{const c=z.a[k];if(!c||(c[0]==='g'&&v[0]!=='g'))z.a[k]=v;});o.m[M.k]=z;});return o;}
+function home(){$('gate').classList.add('hidden');$('home').classList.remove('hidden');
+  $('wNume').textContent='ID '+SES.id;$('wCod').textContent=[SES.nume,SES.grupa&&('grupa '+SES.grupa)].filter(Boolean).map(x=>'· '+x).join(' ');
+  $('mods').innerHTML=MODS.map(M=>{const s=stat(ST.m[M.k],M.k);return `<article class="mod"><div class="k">Modulul ${M.k} · ${s.S} fișe · ${s.Q} întrebări</div><h3>${M.t}</h3><p>${M.d}</p>
+   <div class="met"><span>Parcurse</span><div class="bar"><i style="width:${pct(s.v,s.S)}%"></i></div><span>Răspunse</span><div class="bar q"><i style="width:${pct(s.ans,s.Q)}%"></i></div></div>
+   <div style="font-size:13.5px">${s.v}/${s.S} fișe · ${s.ans}/${s.Q} întrebări · ${s.c} corecte din prima${s.r?`, ${s.r} corectate`:''} · ${s.done?'<span class="done">complet</span>':'<span class="todo">în lucru</span>'}</div>
+   <div><button type="button" class="pri" data-open="${M.k}">${s.v||s.ans?'Continuă':'Deschide'} modulul ${M.k}</button></div></article>`;}).join('');
+  const a=statAll(ST.m);$('sumAll').innerHTML=`<span>Module terminate</span><b>${a.dn} din 6</b><span>Fișe parcurse</span><b>${a.v} din ${a.S}</b><span>Întrebări răspunse</span><b>${a.ans} din ${a.Q}</b><span>Corecte din prima</span><b>${a.c} (${pct(a.c,a.ans)} % din cele răspunse)</b>`;}
+$('mods').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openMod(+b.dataset.open);});
+let cur=0;
+function openMod(k){cur=k;$('vT').textContent='Modulul '+k+' · '+MODS[k-1].t;$('fr').src='modul'+k+'.html';$('view').classList.add('on');document.body.style.overflow='hidden';vProg();}
+function vProg(){if(!cur)return;const s=stat(ST.m[cur],cur);$('vP').textContent=`${s.v}/${s.S} fișe parcurse · ${s.ans}/${s.Q} întrebări răspunse`;}
+$('back').onclick=()=>{$('view').classList.remove('on');document.body.style.overflow='';$('fr').src='about:blank';cur=0;home();if(dirty){clearTimeout(saveT);save();}};
+function sendState(){if(!cur)return;const m=ST.m[cur]||{};try{$('fr').contentWindow.postMessage({t:'edb-state',mod:cur,v:m.v||[],a:m.a||{}},'*');}catch(e){}}
+addEventListener('message',e=>{const d=e.data;if(!d||d.t!=='edb'||!ST||e.source!==$('fr').contentWindow||d.mod!==cur)return;
+  if(d.ev==='hello'){sendState();return;}if(rec(cur,d)){vProg();sendState();}});
+async function login(id,quiet){$('gErr').textContent='';$('gBtn').disabled=true;
+  try{const r=await api({a:'login',id});if(!r.ok)throw new Error(r.err||'eroare');
+    SES={id,nume:r.nume,grupa:r.grupa};LS.set('edb.ses',SES);
+    const loc=LS.get('edb.st.'+id)||{m:{},t:0};ST=merge(r.st||{m:{},t:0},loc);LS.set('edb.st.'+id,ST);
+    home();sync('ok');if(JSON.stringify(ST)!==JSON.stringify(r.st)){dirty=true;save();}}
+  catch(e){if(!quiet)$('gErr').textContent=e.message;$('gate').classList.remove('hidden');$('home').classList.add('hidden');}
+  $('gBtn').disabled=false;}
+$('gate').addEventListener('submit',e=>{e.preventDefault();const v=$('gCod').value.trim();if(!/^[0-9]{1,4}$/.test(v)){$('gErr').textContent='ID-ul este un număr.';return;}login(String(parseInt(v,10)));});
+$('out').onclick=async()=>{if(dirty){clearTimeout(saveT);await save();}LS.del('edb.ses');SES=null;ST=null;$('home').classList.add('hidden');$('gate').classList.remove('hidden');$('gCod').value='';};
+(function(){const s=LS.get('edb.ses');if(s&&s.id)login(s.id,true);else $('gate').classList.remove('hidden');})();
+</script>
+</body>
+</html>

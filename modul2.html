@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="ro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modulul 2 Student</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-learning, technical class
+   IDEA a schematic-manual sheet per component: drawing paper, title block, live test points
+   PICTURE each sheet's own live circuit plus plot, redrawn as the student moves a control
+   COLOUR white paper, ink, carmine for current flow and markers, prussian for second series
+   TYPE Literata display + Inter text
+   LAYOUT route map of the 20 sheets on top; each sheet: circuit 3/5 + controls 2/5, then why/measure/aviation, then the link to the next */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#14161a,#e6e8ec);--mut:light-dark(#5b6170,#9aa1ae);--rule:light-dark(#d9dce2,#2a303a);--soft:light-dark(#f4f5f7,#171b22);--car:light-dark(#c1121f,#ff6b6b);--pru:light-dark(#0b4f8a,#6fb3ff);--grn:light-dark(#2b8a3e,#69db7c);--grid:light-dark(#eef0f3,#161a20);--glow:light-dark(#37b24d,#69db7c);--amb:light-dark(#f59f00,#ffd43b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(22px,3vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:Literata,Georgia,serif;font-weight:650;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:16.5px;margin:0 0 6px}
+p{margin:0 0 10px}
+.lead{color:var(--mut);max-width:70ch;margin-top:10px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:16px}
+.cart{border:1.5px solid var(--ink);font-size:13px;display:grid;grid-template-columns:auto auto}
+.cart div{padding:4px 10px;border-bottom:1px solid var(--rule)}
+.cart div:nth-child(odd){color:var(--mut);border-right:1px solid var(--rule)}
+.cart div:nth-last-child(-n+2){border-bottom:0}
+.map{margin-top:18px;overflow-x:auto}
+.map svg{display:block;min-width:720px;width:100%;height:auto}
+.map text{font:13px Inter,sans-serif;fill:var(--ink)}
+.map .st{cursor:pointer}
+.map .st circle{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.map .st:hover circle{fill:var(--car);stroke:var(--car)}
+.map .st:hover text.n{fill:#fff}
+.map text.n{font-weight:600;font-size:12px}
+.map .grp{font-weight:600}
+nav.jump{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav.jump a{flex:none;min-width:36px;height:36px;display:grid;place-items:center;border:1.5px solid var(--rule);border-radius:50%;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}
+nav.jump a:hover{border-color:var(--car);color:var(--car)}
+nav.jump button{margin-left:auto;flex:none}
+.fisa{border-top:2px solid var(--ink);scroll-margin-top:60px}
+.fh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.no{display:inline-grid;place-items:center;min-width:44px;height:44px;border-radius:50%;background:var(--car);color:#fff;font-weight:600;font-size:16px;flex:none;transform:translateY(-4px)}
+.from{border-left:3px solid var(--pru);padding:6px 12px;background:color-mix(in srgb,var(--pru) 6%,var(--bg));margin:14px 0;max-width:90ch}
+.from b,.next b{color:var(--pru)}
+.lab{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start}
+.sheet{border:1.5px solid var(--ink);background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;overflow-x:auto}
+.sheet svg{display:block;width:100%;min-width:620px;height:auto}
+svg text{font:13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+svg text.ref{font-weight:600}
+svg text.val{fill:var(--mut);font-size:12.5px}
+svg text.sm{font-size:12px;fill:var(--mut)}
+svg text.big{font-size:15px;font-weight:600}
+.w{stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.w.thin{stroke-width:1.4}
+.w.on{stroke:var(--car);stroke-width:2.6;stroke-dasharray:7 7;animation:run .8s linear infinite}
+.w.off{stroke:var(--rule);stroke-dasharray:4 4}
+.w.hot{stroke:var(--car)}
+.mech{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+.inv{stroke:var(--car);stroke-width:1.6;stroke-dasharray:3 5;fill:none}
+.s{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.fl{fill:var(--ink)}
+.dt{fill:var(--ink)}
+.pill rect{fill:var(--pru)}.pill text{fill:#fff;stroke:none;font-weight:600;font-size:12.5px}
+.pill.r rect{fill:var(--car)}.pill.g rect{fill:var(--grn)}.pill.k rect{fill:var(--ink)}.pill.k text{fill:var(--bg)}
+.pbg{fill:var(--bg);stroke:var(--ink);stroke-width:1.2}
+.gl{stroke:var(--grid);stroke-width:1}
+.ax{stroke:var(--ink);stroke-width:1.2}
+.p1{stroke:var(--ink);stroke-width:2.2;fill:none}
+.p2{stroke:var(--car);stroke-width:2.2;fill:none;stroke-dasharray:7 5}
+.p3{stroke:var(--pru);stroke-width:2.2;fill:none;stroke-dasharray:2 4}
+.cur{stroke:var(--car);stroke-width:1.2;stroke-dasharray:3 3}
+.mk{fill:var(--car)}
+.blink{animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+@keyframes run{to{stroke-dashoffset:-14}}
+@media(prefers-reduced-motion:reduce){.w.on,.blink{animation:none}}
+.ctl{border:1.5px solid var(--ink);padding:14px 16px;background:var(--bg)}
+.ctl .k{font-size:13px;color:var(--mut)}
+.row{margin-bottom:12px}
+.row label{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.row label b{font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--car);height:28px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{font:500 14px Inter,sans-serif;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chip:focus-visible{outline:3px solid var(--pru);outline-offset:2px}
+.f{font-family:Literata,Georgia,serif;background:var(--soft);border-left:3px solid var(--car);padding:5px 10px;margin:6px 0;font-size:15.5px;overflow-wrap:anywhere}
+.warn{border-left:3px solid var(--car);background:color-mix(in srgb,var(--car) 9%,var(--bg));padding:6px 10px;margin:6px 0;font-size:15px}
+.three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.three>div{border-top:1.5px solid var(--ink);padding-top:10px}
+.three ul{margin:0;padding-left:18px}.three li{margin-bottom:5px}
+.av h3{color:var(--pru)}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:18px}
+.strip figure{margin:0;border:1px solid var(--rule);padding:6px;text-align:center;font-size:13px}
+.strip svg{width:100%;height:64px}
+.next{margin-top:16px;border:1.5px solid var(--pru);padding:10px 14px;max-width:90ch}
+.prof{display:none;border:1.5px dashed var(--pru);background:color-mix(in srgb,var(--pru) 6%,var(--bg));padding:10px 14px;margin-top:12px;font-size:15px}
+body.showprof .prof{display:block}
+.prof b{color:var(--pru)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:5px 7px;border-bottom:1px solid var(--rule)}
+input[type=text]{font:16px Inter,sans-serif;padding:8px 10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);width:100%;max-width:200px}
+.small{font-size:13px;color:var(--mut)}
+@media(max-width:980px){.lab{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}table{font-size:13px}}
+.ac{color:inherit;text-decoration:underline dotted var(--pru) 1.5px;text-underline-offset:3px}
+.ac:hover{color:var(--pru)}
+.exp{color:var(--pru)}
+.gl-t td,.gl-t th{vertical-align:top}
+.gl-t tr:target{background:color-mix(in srgb,var(--car) 12%,var(--bg))}
+#glos{border-top:2px solid var(--ink)}
+.w.hl{stroke:var(--car);stroke-width:4}.w.hl2{stroke:var(--pru);stroke-width:4}.w.hl3{stroke:var(--amb);stroke-width:4}.w.dim{stroke:var(--rule)}
+.bus{stroke:var(--ink);stroke-width:9;fill:none;opacity:.85;stroke-linejoin:round}.s.hot{stroke:var(--car)}
+.gapb{border:2px solid var(--amb);background:color-mix(in srgb,var(--amb) 10%,var(--bg));padding:12px 16px;margin-top:18px;max-width:100ch}.gapb h3{color:light-dark(#8a5a00,#ffd43b)}
+.addl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:6px 0 8px}.addl dt{font-weight:700}.addl dd{margin:0}
+</style>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Modulul 2 · Conexiunile</h1>
+      <p class="lead">Al doilea pas al citirii: cu ce e legată fiecare piesă. Conductoare, noduri, încrucișări, etichete, trimiteri pe altă pagină, conectori, serie și paralel, drumuri prin schemă și ce nu arată desenul. La final, o pagină de manual de cablaj al aeronavei, cu defecte de găsit.</p>
+    </div>
+    <div class="cart">
+      <div>Tematica</div><div>Măsurări electrice și electronice la bordul aeronavelor</div>
+      <div>Partea</div><div>Citirea schemelor, modulul 2 din 6</div>
+      <div>Simboluri</div><div>IEC 60617, cu echivalentul ANSI</div>
+      <div>Fișele</div><div>21–40 și aplicația de aviație
+      <div>Varianta</div><div>student</div></div>
+    </div>
+  </div>
+  <div class="map"><svg id="map" viewBox="0 0 1200 150" role="img" aria-label="Harta modulului 2"></svg></div>
+</div></section>
+<nav class="jump" id="jump"></nav>
+<main id="fise"></main>
+<section class="band" id="glos"><div class="wrap" id="glm"></div></section>
+<section class="band"><div class="wrap"><p class="small">Adaptat pentru curs după seria „Schema pe înțeles”: text reformulat și extins, scheme redesenate, exemple din aviație. Valorile din simulări sunt calculate cu modele simplificate (diodă 0,7 V, LED 2 V, β = 200), ca la tablă.</p></div></section>
+
+<script>
+/* GLOSAR COMUN: acronime explicate la prima apariție + tabel la final */
+{
+const AC=[
+['LRU','Line Replaceable Unit','echipament înlocuibil la nivelul întreținerii de linie','Bloc funcțional închis (calculator, sursă, radioemițător-receptor) care se demontează și se înlocuiește direct pe aeronavă, fără a fi deschis. Depanarea lui la nivel de placă se face în atelier (întreținerea de bază), după CMM.'],
+['CMM','Component Maintenance Manual','manualul componentei','Manualul de atelier al unui echipament: descriere, testare la banc, depanare, reparare, lista de piese.'],
+['AMM','Aircraft Maintenance Manual','manualul de întreținere al aeronavei','Procedurile de lucru executate pe avion: demontare, montare, verificări, reglaje.'],
+['WDM','Wiring Diagram Manual','manualul de cablaj','Fiecare fir, conector, punct de masă și disjunctor al aeronavei, cu codurile lor. La început are legenda simbolurilor.'],
+['SSM','System Schematic Manual','manualul de scheme de sistem','Schemele de funcționare ale sistemelor, la nivel de bloc; se citesc înaintea manualului de cablaj.'],
+['IPL','Illustrated Parts List','lista ilustrată de piese','Lista pieselor aprobate, cu desene și numere de piesă. Se înlocuiește numai cu ce apare aici.'],
+['P/N','Part Number','codul piesei','Codul exact al unei piese. Două piese cu aceeași valoare dar P/N diferit nu sunt automat interschimbabile.'],
+['ATA','Air Transport Association','asociația transportatorilor aerieni din SUA','A stabilit numerotarea capitolelor documentației (ATA 100, azi iSpec 2200). Exemplu: ATA 24 = alimentarea electrică.'],
+['MIL-STD-704','Military Standard 704','standard american pentru alimentarea la bord','Definește calitatea tensiunii la bord: limite normale, ondulație, vârfuri tranzitorii, la 28 V c.c. și 115 V / 400 Hz.'],
+['DO-160','RTCA Document DO-160','condiții de mediu și încercări','Standardul după care se încearcă echipamentele de bord: temperatură, vibrații, variațiile alimentării, perturbații electromagnetice.'],
+['RTCA','Radio Technical Commission for Aeronautics','organizație americană de standarde aeronautice','Elaborează documente ca DO-160 (încercări de mediu) și DO-178 (software de bord).'],
+['TRU','Transformer Rectifier Unit','bloc transformator–redresor','Transformă 115 V c.a. / 400 Hz în 28 V c.c. pentru barele de curent continuu.'],
+['GCU','Generator Control Unit','blocul de reglare și protecție al generatorului','Reglează tensiunea generatorului și îl decuplează la defect (supratensiune, subtensiune, supracurent).'],
+['SSPC','Solid State Power Controller','contactor static cu semiconductoare','MOSFET de putere comandat de calculator, care alimentează o sarcină, îi măsoară curentul și o deconectează la suprasarcină. Înlocuiește disjunctorul termic.'],
+['TVS','Transient Voltage Suppressor','diodă supresoare de supratensiuni','Diodă înrudită cu Zener-ul, care taie vârfurile scurte de tensiune de pe linia de alimentare.'],
+['EGT','Exhaust Gas Temperature','temperatura gazelor de evacuare','Parametru de motor măsurat cu termocupluri; semnalul lor e de ordinul milivolților.'],
+['ESR','Equivalent Series Resistance','rezistența serie echivalentă','Rezistența internă a unui condensator. Crește când condensatorul electrolitic îmbătrânește.'],
+['ESD','Electrostatic Discharge','descărcare electrostatică','Scânteia, adesea neobservată, care poate distruge semiconductoarele. Protecție: brățară antistatică, ambalaje antistatice.'],
+['RKM','cod R–K–M, după standardul IEC 60062','litera în locul virgulei','Notarea valorilor cu litera multiplicatorului în locul virgulei: 4k7 = 4,7 kΩ, 2R2 = 2,2 Ω.'],
+['IEC','International Electrotechnical Commission','Comisia Electrotehnică Internațională','Organismul de standarde electrotehnice; IEC 60617 definește simbolurile grafice folosite în Europa.'],
+['ANSI','American National Standards Institute','institutul american de standardizare','Simbolurile americane (ANSI Y32.2 / IEEE 315): rezistorul în zigzag, siguranța ondulată.'],
+['IEEE','Institute of Electrical and Electronics Engineers','institutul inginerilor electricieni și electroniști','Organizație profesională și de standarde; IEEE 315 = simbolurile americane.'],
+['LED','Light-Emitting Diode','diodă electroluminescentă','Diodă care emite lumină când conduce; ≈ 2 V pe ea, curent tipic până la 20 mA.'],
+['LDR','Light-Dependent Resistor','fotorezistor','Rezistor a cărui rezistență scade când crește lumina.'],
+['AO','amplificator operațional','în engleză op-amp','Circuit integrat care amplifică diferența dintre intrările + și −; câștigul e fixat de rezistoarele de reacție.'],
+['NPN','straturi N–P–N','tranzistor bipolar NPN','Se deschide când baza urcă cu ≈ 0,65 V peste emitor; emitorul spre masă.'],
+['PNP','straturi P–N–P','tranzistor bipolar PNP','Se deschide când baza coboară cu ≈ 0,65 V sub emitor; emitorul spre plus.'],
+['MOSFET','Metal–Oxide–Semiconductor Field-Effect Transistor','tranzistor cu efect de câmp cu poartă izolată','Comandat prin tensiunea poartă–sursă, fără curent de comandă.'],
+['NO','Normally Open','normal deschis','Contact deschis în repaus; se închide când e acționat.'],
+['NC','Normally Closed','normal închis','Contact închis în repaus; se deschide când e acționat.'],
+['SPST','Single Pole, Single Throw','un contact, o poziție','Întrerupător simplu: închis sau deschis.'],
+['SPDT','Single Pole, Double Throw','un contact, două poziții','Borna comună trece fie pe un contact, fie pe celălalt.'],
+['COM','Common','borna comună','La comutator: borna care se mută. La multimetru: borna neagră, de referință.'],
+['OL','Over Limit / Overload','peste domeniu','Afișajul multimetrului când valoarea depășește domeniul (de exemplu un circuit deschis la ohmmetru).'],
+['PE','Protective Earth','conductor de protecție (legare la legare la pământ de protecție (PE))','Conductorul de protecție, marcat verde-galben, prin care părțile conductoare accesibile (carcasele) se leagă la pământ, pentru protecția împotriva șocului electric prin atingere indirectă.'],
+['SMD','Surface-Mount Device','piesă montată pe suprafață','Piesă lipită direct pe suprafața cablajului, fără găuri.'],
+['DIP','Dual In-line Package','capsulă cu două rânduri de pini','Capsulă de integrat cu pini prin găuri; pinul 1 lângă crestătură.'],
+['TO-92','Transistor Outline 92','capsulă mică de tranzistor','Capsula din plastic a tranzistoarelor mici (BC547): o față plată și trei terminale.'],
+['TO-220','Transistor Outline 220','capsulă de putere cu aletă','Capsulă pentru tranzistoare și stabilizatoare de putere; aleta se prinde pe radiator.'],
+['D2PAK','capsula D²PAK','capsulă de putere pentru montare pe suprafață','Varianta SMD a capsulei TO-220.'],
+['PT100','termorezistență de platină','senzor de temperatură cu 100 Ω la 0 °C','Rezistența crește cu ≈ 0,385 Ω pe grad; se alimentează cu un curent mic și constant.'],
+['VCC','tensiunea de alimentare a colectoarelor','alimentarea pozitivă','Tensiunea de alimentare pozitivă, aplicată spre colectoarele tranzistoarelor bipolare. Dublarea literei arată că e o tensiune de alimentare, nu potențialul unui terminal (V<sub>C</sub>). Exemplu: VCC = +5 V sau +12 V.'],
+['VEE','tensiunea de alimentare a emitoarelor','alimentarea negativă','Tensiunea de alimentare aplicată spre emitoarele tranzistoarelor bipolare, de regulă negativă față de masă. Exemplu: un AO alimentat diferențial (bipolar) de la ±12 V are VCC = +12 V și VEE = −12 V; la alimentare unipolară, VEE este chiar masa.'],
+['VDD','tensiunea de alimentare a drenelor','alimentarea pozitivă a circuitelor MOS/CMOS','Corespondentul lui VCC în circuitele cu tranzistoare MOS. Exemplu: VDD = +3,3 V la un microcontroler.'],
+['VSS','tensiunea de alimentare a surselor','borna negativă a circuitelor MOS/CMOS','Corespondentul lui VEE în circuitele MOS; în majoritatea schemelor digitale VSS este masa.'],
+['GND','Ground','masa','Nodul de referință de 0 V.'],
+['TP','Test Point','punct de test','Punct marcat pe schemă și pe placă unde se pune sonda; schema dă valoarea așteptată.'],
+['CB','Circuit Breaker','întrerupător automat de protecție (disjunctor)','Întrerupător automat care se deschide la supracurent și se rearmează manual.'],
+['DC-DC','convertor c.c.–c.c.','convertor în comutație','Transformă o tensiune continuă în alta, cu pierderi mici, comutând curentul de zeci-sute de mii de ori pe secundă.'],
+['AWG','American Wire Gauge','sistemul american de secțiuni ale conductoarelor','Număr mai mare înseamnă conductor mai subțire. AWG 20 ≈ 0,52 mm² (≈ 33 mΩ/m); AWG 22 ≈ 0,33 mm².'],
+['ADC','Analog-to-Digital Converter','convertor analog–numeric','Transformă o tensiune într-un număr; un convertor de 12 biți are 4096 de niveluri.'],
+['ARINC 429','specificația ARINC 429','magistrală serială de date a aviației civile','Un emițător și până la 20 de receptoare pe o pereche torsadată ecranată; cuvinte de 32 de biți.'],
+['MIL-STD-1553','Military Standard 1553','magistrală serială de date a aeronavelor militare','Magistrală cu comandă și răspuns, redundantă, cu un controler de magistrală și terminale la distanță.'],
+['MIL-DTL-38999','Military Detail Specification 38999','serie de conectori circulari de aeronavă','Conectori circulari cu pini notați cu litere și chei de polarizare.'],
+['DNP','Do Not Populate','componentă nemontată','Componentă prevăzută în schemă, dar nemontată pe placă în varianta respectivă.'],
+['NM','Not Mounted','componentă nemontată','Echivalent cu DNP.'],
+['NF','Not Fitted','componentă nemontată','Echivalent cu DNP.'],
+['BIT','Built-In Test','test încorporat','Autotestul echipamentului: verifică funcțiile interne și raportează defectele.'],
+['TX','Transmit','emisie','Sensul de transmisie al unei linii de date.'],
+['RX','Receive','recepție','Sensul de recepție al unei linii de date.'],
+['c.c.','curent continuu','DC, Direct Current','Tensiune sau curent cu sens constant.'],
+['c.a.','curent alternativ','AC, Alternating Current','Tensiune sau curent care își schimbă periodic sensul; la bord, 400 Hz.'],
+['ESS BUS','Essential Bus','bara esențială','Bara care alimentează echipamentele necesare zborului în siguranță; rămâne alimentată și în avarie.'],
+['BAT BUS','Battery Bus','bara acumulatorului','Bara legată direct la acumulator.'],
+['DC BUS','Direct Current Bus','bară de curent continuu','Bară de distribuție de 28 V c.c.'],
+['AC BUS','Alternating Current Bus','bară de curent alternativ','Bară de distribuție de 115 V / 400 Hz.']
+];
+const TE=[
+['îmbinare sertizată (splice)','Legătura permanentă a mai multor conductoare într-un manșon sertizat și izolat, în interiorul fasciculului de cabluri.'],
+['priză de masă (ground stud)','Știft fixat pe structură, la care se strâng papucii conductoarelor de întoarcere.'],
+['pin de programare','Pin al conectorului unui echipament, legat la masă sau lăsat în gol în cablajul aeronavei, din care echipamentul își deduce configurația.'],
+['metoda căderilor de tensiune','Măsurarea tensiunii pe fiecare element al unui circuit, cu sarcina pornită, pentru găsirea rezistențelor de contact.'],
+['bilanț electric','Calculul consumului total pe fiecare bară, pentru fiecare fază de zbor (electrical load analysis).'],
+['magistrală','Grup de conductoare paralele, desenat ca o singură linie groasă; legătura se face după numele fiecărui conductor.'],
+['cheie de polarizare','Element mecanic al conectorului care permite cuplarea într-o singură poziție.'],
+['repetor','Amplificator cu factor de amplificare 1, cu rezistență de intrare foarte mare; copiază tensiunea fără să încarce sursa ei.'],
+['efect de încărcare','Modificarea tensiunii unui nod când i se conectează o sarcină (inclusiv aparatul de măsură).'],
+['drenă deschisă','Ieșire care poate doar trage linia la masă; are nevoie de un rezistor de pull-up.'],
+['punct de test','Punct pregătit pe placă pentru sondă, cu valoarea nominală dată în schemă.'],
+['nod','Tot ce e legat prin fir, fără piese între; are o singură tensiune.'],
+['masă','Nodul de referință de 0 V față de care se scriu toate tensiunile din schemă.'],
+['masă structurală','Structura metalică a avionului folosită drept cale de întoarcere a curentului.'],
+['metalizare (bonding)','Legătura electrică de rezistență foarte mică dintre părțile structurii, care le ține la același potențial.'],
+['divizor de tensiune','Două sau mai multe rezistoare în serie care dau o fracțiune fixă din tensiune: U = U<sub>in</sub>·R2/(R1+R2).'],
+['curent de șoc la conectare (inrush current)','Vârful de curent de la punerea sub tensiune, cât timp se încarcă condensatoarele de intrare.'],
+['constantă de timp','τ = R·C: timpul în care un condensator ajunge la 63 % din încărcare; practic încărcat după 5τ.'],
+['redresare','Transformarea tensiunii alternative în tensiune de un singur sens, cu diode.'],
+['ondulație','Variația care rămâne peste tensiunea continuă după redresare și filtrare.'],
+['decuplare','Condensator mic (100 nF) lângă un integrat, care absoarbe vârfurile rapide de curent.'],
+['separare galvanică','Lipsa unei legături electrice directe între două circuite; energia trece prin câmp magnetic sau lumină.'],
+['valoare efectivă','Valoarea c.c. care ar produce aceeași încălzire; pentru o sinusoidă, U<sub>vârf</sub>/√2.'],
+['saturație (tranzistor)','Starea în care tranzistorul e complet deschis și se comportă ca un comutator închis.'],
+['zonă activă','Starea în care curentul de colector e proporțional cu cel de bază: tranzistorul amplifică.'],
+['saturație (AO)','Ieșirea AO a ajuns la limita alimentării și nu mai poate crește: semnalul e tăiat.'],
+['reacție negativă','Readucerea unei fracțiuni din ieșire pe intrarea −, care face câștigul precis și stabil.'],
+['factor de amplificare (câștig)','Raportul dintre mărimea de ieșire și cea de intrare a unui amplificator (G).'],
+['comparator','AO fără reacție: ieșirea sare sus sau jos după cum o intrare e mai mare decât cealaltă.'],
+['rezistor de pull-up / pull-down','Rezistor de fixare a potențialului: aduce o intrare necomandată la potențialul alimentării (pull-up) sau al masei (pull-down), ca starea ei să fie definită.'],
+['comutație pe borna pozitivă (high-side switching)','Elementul de comutație este înseriat între bara pozitivă și sarcină; sarcina are celălalt capăt legat la masa aeronavei.'],
+['etaj de comandă (driver)','Tranzistor care transformă un semnal logic slab în curentul cerut de o sarcină.'],
+['etichetă de rețea (nume de nod)','Denumire atribuită unui conductor; toate punctele cu aceeași denumire aparțin aceluiași nod.'],
+['contactor','Aparat de comutație electromagnetic pentru curenți mari: cuplează generatoarele, acumulatorul și barele de distribuție.'],
+['disjunctor (întrerupător automat de protecție)','Aparat de protecție la suprasarcină și scurtcircuit, cu declanșare termică, rearmabil manual; protejează conductoarele circuitului.'],
+['siguranță fuzibilă','Element care se topește la supracurent; se înlocuiește după ce s-a găsit cauza.'],
+['microîntrerupător sol–zbor (squat switch, WOW)','Microîntrerupător acționat de comprimarea amortizorului trenului de aterizare; furnizează sistemelor semnalul logic „aeronavă la sol” / „aeronavă în zbor”.'],
+['tablou de semnalizare (annunciator panel)','Panou cu lămpi de avertizare, atenționare și stare a sistemelor.'],
+['far anticoliziune','Lumina roșie intermitentă care semnalează că motoarele urmează să pornească sau funcționează.'],
+['selsin (sincro)','Mașină electrică de tip transformator rotativ, folosită pentru transmiterea la distanță a unei poziții unghiulare; la bord se alimentează de regulă cu 26 V / 400 Hz.'],
+['termocuplu','Două metale diferite sudate, care dau milivolți proporționali cu temperatura.'],
+['traductor','Piesă care transformă o mărime fizică (poziție, temperatură, presiune) în semnal electric.'],
+['cursor','Contactul mobil al potențiometrului.'],
+['desemnare de referință (R1, C2…)','Indicativul unei componente în schemă: litera tipului și numărul de ordine.'],
+['indicative literale','R rezistor · RV potențiometru · C condensator · L bobină · T transformator · D diodă · Q tranzistor · U integrat · K releu · F siguranță · S comutator · J/P conector · BT baterie · Y cuarț · LS difuzor · MK microfon · LA bec.'],
+['pinii integratelor','IN/OUT intrare/ieșire · ADJ reglaj · TRIG declanșare · THRES prag · DISCH descărcare · CONT control · RESET reinițializare.'],
+['toleranță','Abaterea admisă a valorii reale față de cea nominală (de exemplu ±5 %).'],
+['tensiune nominală (condensator)','Tensiunea maximă la care poate lucra condensatorul; trebuie să fie peste cea din circuit.']
+];
+const PA=[
+['U','tensiune','V (volt)','28 V c.c. bară; 115 V c.a. rețea; 5 V logică'],
+['I','curent','A, mA','LED ≤ 20 mA; bec 12 V / 5 W: 0,42 A'],
+['R','rezistență','Ω, kΩ, MΩ','1 kΩ … 100 kΩ în circuitele de semnal'],
+['P','putere','W, mW','P = U·I; rezistor 0,25 W / 0,5 W'],
+['C','capacitate','F, µF, nF, pF','100 nF decuplare; 47–470 µF filtrare'],
+['L','inductanță','H, mH, µH','100 µH filtru LC'],
+['f','frecvență','Hz, kHz, MHz','400 Hz rețea de bord; 16 MHz cuarț'],
+['T','perioadă','s, ms, ns','T = 1/f; 2,5 ms la 400 Hz'],
+['τ','constantă de timp','s','τ = R·C; 1 kΩ · 100 nF = 0,1 ms'],
+['U<sub>F</sub>','căderea pe diodă în conducție','V','Si 0,6–0,7 V; Schottky 0,3–0,4 V; LED 1,8–3 V'],
+['U<sub>Z</sub>','tensiunea Zener','V','5,1 V în exemple'],
+['U<sub>BE</sub>','tensiunea bază–emitor','V','≈ 0,65 V în conducție'],
+['U<sub>CE(sat)</sub>','tensiunea colector–emitor saturat','V','0,1–0,2 V'],
+['β (h<sub>FE</sub>)','factor de amplificare în curent','—','100–300 (BC547)'],
+['U<sub>GS(th)</sub>','tensiunea de prag a MOSFET-ului','V','1–2 V (IRLZ44N)'],
+['R<sub>DS(on)</sub>','rezistența drenă–sursă în conducție','mΩ','zeci de mΩ'],
+['G','câștig','—','G = 1 + R2/R1 la AO neinversor'],
+['N<sub>1</sub>, N<sub>2</sub>','numărul de spire','—','U<sub>2</sub>/U<sub>1</sub> = N<sub>2</sub>/N<sub>1</sub>'],
+['ΔU','ondulație','V','ΔU ≈ I/(f·C)'],
+['E<sub>v</sub>','iluminare','lx (lux)','birou ≈ 500 lx; soare direct > 50 000 lx'],
+['ESR','rezistența serie a condensatorului','Ω, mΩ','crește la îmbătrânire'],
+['ρ′','rezistența lineică a conductorului','mΩ/m','AWG 20 ≈ 33 mΩ/m'],
+['f<sub>c</sub>','frecvența de tăiere a unui filtru RC','Hz','f<sub>c</sub> = 1/(2πRC)'],
+['n','rezoluția convertorului','biți','12 biți = 4096 de coduri'],
+['R<sub>izolație</sub>','rezistența de izolație','MΩ','se măsoară cu megohmmetrul']
+];
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');
+const slug=s=>s.replace(/[^A-Za-z0-9]/g,'-');
+const L='A-Za-zĂÂÎȘȚăâîșț0-9';
+const rx=new RegExp(`(?<![${L}\\/.])(${AC.map(a=>a[0]).sort((a,b)=>b.length-a.length).map(esc).join('|')})(?![${L}])`,'g');
+const byK=Object.fromEntries(AC.map(a=>[a[0],a]));
+window.applyGlossary=function(root,skip,mount,params,extra=''){
+ const seen=new Set(),found=new Set();
+ const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(skip)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+ const nodes=[];while(walk.nextNode())nodes.push(walk.currentNode);const pageText=nodes.map(n=>n.nodeValue).join(' ');
+ nodes.forEach(n=>{const t=n.nodeValue;rx.lastIndex=0;if(!rx.test(t))return;rx.lastIndex=0;
+  const frag=document.createDocumentFragment();let i=0,m;
+  while((m=rx.exec(t))){const k=m[1],a=byK[k];let end=m.index+k.length;const suf=t.slice(end).match(/^[-‑⁠]*[A-Za-zĂÂÎȘȚăâîșț]*/)[0];
+   frag.appendChild(document.createTextNode(t.slice(i,m.index)));
+   const el=document.createElement('a');el.className='ac';el.href='#g-'+slug(k);el.title=a[1]+' — '+a[2];el.textContent=k;frag.appendChild(el);
+   if(suf){frag.appendChild(document.createTextNode(suf));end+=suf.length;}
+   if(!seen.has(k)){seen.add(k);const inPar=t[m.index-1]==='('&&t[end]===')';const sp=document.createElement('span');sp.className='exp';
+    sp.innerHTML=inPar?`, <i>${a[1]}</i>`:(a[1]===a[2]||a[1].startsWith(a[2])?` (${a[1]})`:` (<i>${a[1]}</i>, ${a[2]})`);frag.appendChild(sp);}
+   found.add(k);i=end;rx.lastIndex=end;}
+  frag.appendChild(document.createTextNode(t.slice(i)));n.parentNode.replaceChild(frag,n);});
+ const all=pageText+' '+extra;const txt=all.toLowerCase();
+ const ac=AC.filter(a=>found.has(a[0])||new RegExp(`(?<![${L}])${esc(a[0])}(?![${L}])`).test(all)).sort((a,b)=>a[0].localeCompare(b[0],'ro'));
+ const te=TE.filter(t=>txt.includes(t[0].split(' (')[0].toLowerCase())||t[0].startsWith('indicative')||t[0].startsWith('pinii')).sort((a,b)=>a[0].localeCompare(b[0],'ro'));
+ const pa=params?PA.filter(p=>params.includes(p[0].replace(/<[^>]+>/g,''))):PA;
+ mount.innerHTML=`<h2>Acronime, termeni și parametri</h2><p class="lead" style="margin-top:4px">Tot ce apare pe această pagină, în ordine alfabetică. Acronimele din text sunt subliniate: un click te aduce aici.</p>
+<input type="text" id="gq" placeholder="Caută: LRU, nod, ondulație…" aria-label="Caută în glosar" style="max-width:340px;margin:8px 0 14px">
+<h3 style="margin-top:6px">Acronime (${ac.length})</h3><div class="scroll"><table class="gl-t"><thead><tr><th>Acronim</th><th>Forma completă</th><th>Pe românește</th><th>Ce înseamnă</th></tr></thead><tbody>${ac.map(a=>`<tr id="g-${slug(a[0])}"><td><b>${a[0]}</b></td><td><i>${a[1]}</i></td><td>${a[2]}</td><td>${a[3]}</td></tr>`).join('')}</tbody></table></div>
+<h3 style="margin-top:22px">Termeni (${te.length})</h3><div class="scroll"><table class="gl-t"><thead><tr><th>Termen</th><th>Explicație</th></tr></thead><tbody>${te.map(t=>`<tr><td><b>${t[0]}</b></td><td>${t[1]}</td></tr>`).join('')}</tbody></table></div>
+<h3 style="margin-top:22px">Parametri și mărimi (${pa.length})</h3><div class="scroll"><table class="gl-t"><thead><tr><th>Simbol</th><th>Mărimea</th><th>Unitatea</th><th>Valori tipice în curs</th></tr></thead><tbody>${pa.map(p=>`<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td style="white-space:nowrap">${p[2]}</td><td>${p[3]}</td></tr>`).join('')}</tbody></table></div>`;
+ const q=mount.querySelector('#gq');q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();mount.querySelectorAll('tbody tr').forEach(r=>{r.hidden=v&&!r.textContent.toLowerCase().includes(v);});});
+};
+}
+
+</script>
+<script>
+{
+/* ---------- desen ---------- */
+const nf=(x,d=1)=>(+x).toFixed(d).replace('.',',').replace('-','−');
+const tx=(x,y,t,a='start',c='')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${c}">${t}</text>`;
+const wr=(d,on)=>`<path class="w${on===true?' on':on?' '+on:''}" d="${d}"/>`;
+const dots=(...p)=>p.map(([x,y])=>`<circle class="dt" cx="${x}" cy="${y}" r="3.6"/>`).join('');
+const gnd=(x,y)=>`<path class="w" d="M${x} ${y}v10M${x-12} ${y+10}h24M${x-7} ${y+16}h14M${x-2.5} ${y+22}h5"/>`;
+const sgnd=(x,y)=>`<path class="w" d="M${x} ${y}v10M${x-11} ${y+10}h22L${x} ${y+22}Z"/>`;
+const chas=(x,y)=>`<path class="w" d="M${x} ${y}v10M${x-12} ${y+10}h24M${x-12} ${y+10}l-6 10M${x} ${y+10}l-6 10M${x+12} ${y+10}l-6 10"/>`;
+const pe=(x,y)=>gnd(x,y)+`<circle class="w" cx="${x}" cy="${y+13}" r="15"/>`;
+function pill(x,y,t,c='',a='start'){const w=t.replace(/<[^>]+>/g,'').length*7.3+14;const X=a==='middle'?x-w/2:a==='end'?x-w:x;return `<g class="pill ${c}"><rect x="${X}" y="${y-15}" width="${w}" height="22" rx="4"/><text x="${X+7}" y="${y}">${t}</text></g>`;}
+const B={
+ res:{h:()=>20,d:(c,o)=>o.ansi?`<path class="w" d="M${c-20} 0l3.3 -9l6.7 18l6.7 -18l6.7 18l6.7 -18l6.7 18l3.3 -9"/>`:`<rect class="s" x="${c-20}" y="-8" width="40" height="16"/>`},
+ var:{h:()=>20,d:(c,o)=>B.res.d(c,o)+`<path class="w thin" d="M${c-16} 13L${c+13} -12"/><path class="fl" d="M${c+17} -15l-9.5 1.5 5 5.5z"/>`},
+ trim:{h:()=>20,d:(c,o)=>B.res.d(c,o)+`<path class="w thin" d="M${c-15} 13L${c+12} -12M${c+6} -18l12 12"/>`},
+ cap:{h:()=>5,d:c=>`<path class="w" d="M${c-5} -14v28M${c+5} -14v28"/>`},
+ ecap:{h:()=>6,d:(c,o)=>(o.ansi?`<path class="w" d="M${c-5} -14v28M${c+9} -14q-8 14 0 28"/>`:`<rect class="s" x="${c-7}" y="-14" width="4" height="28"/><rect class="fl" x="${c+3}" y="-14" width="4" height="28"/>`)+`<path class="w thin" d="M${c-19} -17h8M${c-15} -21v8"/>`},
+ vcap:{h:()=>5,d:c=>`<path class="w" d="M${c-5} -14v28M${c+5} -14v28"/><path class="w thin" d="M${c-14} 14L${c+12} -14"/><path class="fl" d="M${c+15} -17l-9 1 4 5z"/>`},
+ ind:{h:()=>20,d:(c,o)=>`<path class="w" d="M${c-20} 0a5 5 0 0 1 10 0a5 5 0 0 1 10 0a5 5 0 0 1 10 0a5 5 0 0 1 10 0"/>`+(o.core?`<path class="w" d="M${c-20} -10h40"/>`:'')},
+ dio:{h:()=>10,d:c=>`<path class="fl" d="M${c-10} -11L${c-10} 11L${c+10} 0Z"/><path class="w" d="M${c+10} -11v22"/>`},
+ zen:{h:()=>10,d:c=>`<path class="fl" d="M${c-10} -11L${c-10} 11L${c+10} 0Z"/><path class="w" d="M${c+5} -14l5 3v22l5 3"/>`},
+ sch:{h:()=>10,d:c=>`<path class="fl" d="M${c-10} -11L${c-10} 11L${c+10} 0Z"/><path class="w" d="M${c+4} -7v-4h6v22h6v-4"/>`},
+ vcp:{h:()=>10,d:c=>`<path class="fl" d="M${c-10} -11L${c-10} 11L${c+10} 0Z"/><path class="w" d="M${c+10} -11v22M${c+16} -11v22"/>`},
+ led:{h:()=>10,d:(c,o)=>(o.glow?`<circle cx="${c}" cy="0" r="20" fill="var(--glow)" opacity="${Math.min(.7,o.glow*.7)}"/>`:'')+`<path class="fl" d="M${c-10} -11L${c-10} 11L${c+10} 0Z"/><path class="w" d="M${c+10} -11v22"/><path class="w thin" d="M${c-1} 14l9 11M${c+7} 13l9 11"/><path class="fl" d="M${c+10} 28l-1.5-8-5 4zM${c+18} 27l-1.5-8-5 4z"/>`},
+ pho:{h:()=>10,d:c=>`<path class="fl" d="M${c-10} -11L${c-10} 11L${c+10} 0Z"/><path class="w" d="M${c+10} -11v22"/><path class="w thin" d="M${c+12} 30l-8-11M${c+20} 28l-8-11"/><path class="fl" d="M${c+3} 17l1.5 8 5-4zM${c+11} 15l1.5 8 5-4z"/>`},
+ ldr:{h:()=>20,d:(c,o)=>B.res.d(c,o)+`<path class="w thin" d="M${c-4} 32l-8-14M${c+8} 32l-8-14"/><path class="fl" d="M${c-13} 15l1 8 5-3zM${c-1} 15l1 8 5-3z"/>`},
+ fus:{h:()=>18,d:(c,o)=>o.ansi?`<path class="w${o.blown?' hot':''}" d="M${c-18} 0q4.5 -12 9 0t9 0t9 0t9 0"/>`:`<rect class="s" x="${c-18}" y="-7" width="36" height="14"/><path class="w${o.blown?' hot':''}" d="${o.blown?`M${c-18} 0h12M${c+6} 0h12`:`M${c-18} 0h36`}"/>`},
+ lmp:{h:()=>13,d:(c,o)=>(o.glow?`<circle cx="${c}" cy="0" r="24" fill="var(--amb)" opacity="${Math.min(.75,o.glow*.75)}"/>`:'')+(o.ansi?`<circle class="s" cx="${c}" cy="0" r="13"/><path class="w" d="M${c-13} 0h5q5 -12 8 0q3 12 8 0h5"/>`:`<circle class="s" cx="${c}" cy="0" r="13"/><path class="w" d="M${c-9} -9l18 18M${c+9} -9l-18 18"/>`)},
+ sw:{h:()=>18,d:(c,o)=>`<circle class="dt" cx="${c-18}" cy="0" r="3"/><circle class="dt" cx="${c+18}" cy="0" r="3"/><path class="w" d="M${c-18} 0L${o.closed?(c+18)+' 0':(c+15)+' -16'}"/>`},
+ btn:{h:()=>16,d:(c,o)=>{const y=o.closed?-2:-12;return `<circle class="dt" cx="${c-16}" cy="0" r="3"/><circle class="dt" cx="${c+16}" cy="0" r="3"/><path class="w" d="M${c-19} ${y}h38M${c} ${y}v-12M${c-6} ${y-12}h12"/>`}},
+ btnc:{h:()=>16,d:(c,o)=>{const y=o.closed?13:3;return `<circle class="dt" cx="${c-16}" cy="0" r="3"/><circle class="dt" cx="${c+16}" cy="0" r="3"/><path class="w" d="M${c-19} ${y}h38M${c} ${y}v-${y+16}M${c-6} -${16}h12"/>`}},
+ xtl:{h:()=>12,d:c=>`<path class="w" d="M${c-12} -12v24M${c+12} -12v24"/><rect class="s" x="${c-7}" y="-15" width="14" height="30"/>`},
+ vs:{h:()=>16,d:c=>`<circle class="s" cx="${c}" cy="0" r="16"/>`},
+ ac:{h:()=>16,d:c=>`<circle class="s" cx="${c}" cy="0" r="16"/><path class="w" d="M${c} -9q-9 4.5 0 9t0 9"/>`},
+ bat:{h:o=>(o.n||1)*7+2,d:(c,o)=>{const n=o.n||1,h=n*7+2;let s='';for(let i=0;i<n;i++){const x=c-h+5+i*14;s+=`<path class="w" d="M${x} -7v14M${x+6} -15v30"/>`;}return s}},
+ is:{h:()=>16,d:c=>`<circle class="s" cx="${c}" cy="0" r="16"/><path class="w" d="M${c-9} 0h12"/><path class="fl" d="M${c+10} 0l-8 -5v10z"/>`},
+ coil:{h:()=>16,d:(c,o)=>`<rect class="s" x="${c-16}" y="-10" width="32" height="20"${o.hot?' style="stroke:var(--car)"':''}/>`}
+};
+function cp(t,x1,y1,x2,y2,o={}){
+ const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),a=Math.atan2(dy,dx)*180/Math.PI,c=L/2,b=B[t],h=b.h(o);
+ const on=o.on?' on':o.off?' off':'';
+ let s=`<g transform="translate(${x1} ${y1}) rotate(${a})"><path class="w${on}" d="M0 0H${c-h}M${c+h} 0H${L}"/>${b.d(c,o)}</g>`;
+ const mx=(x1+x2)/2,my=(y1+y2)/2,vert=Math.abs(dx)<Math.abs(dy);
+ if(vert){const sd=o.side==='l'?-1:1,an=sd>0?'start':'end',X=mx+sd*(o.off2||24);s+=tx(X,my-4,o.l||'',an,'ref')+tx(X,my+13,o.v||'',an,'val');}
+ else{s+=tx(mx,my-(o.up||20),o.l||'','middle','ref')+tx(mx,my+(o.dn||30),o.v||'','middle','val');}
+ if(t==='vs'||t==='bat'){const sg=o.rev?-1:1,yp=my-sg*12,ym=my+sg*22;s+=tx(mx+24,yp,'+','middle','big')+tx(mx+24,ym,'−','middle','big');}
+ return s;
+}
+function npn(x,y,o={}){return (o.circle?`<circle class="w" cx="${x+10}" cy="${y}" r="26"/>`:'')+`<path class="w" d="M${x} ${y-16}v32M${x-22} ${y}h22M${x} ${y-7}l20 -15v-18M${x} ${y+7}l20 15v18"/><path class="fl" d="M${x+20} ${y+22}l-10.5 -2 5 -6.5z"/>`;}
+function pnp(x,y,o={}){return (o.circle?`<circle class="w" cx="${x+10}" cy="${y}" r="26"/>`:'')+`<path class="w" d="M${x} ${y-16}v32M${x-22} ${y}h22M${x} ${y-7}l20 -15v-18M${x} ${y+7}l20 15v18"/><path class="fl" d="M${x+1} ${y-8}l10.5 -1.5 -4.5 6.5z"/>`;}
+function nmos(x,y,p){/* D sus pentru N, S sus pentru P */return `<path class="w" d="M${x-26} ${y}h18M${x-8} ${y-16}v32M${x} ${y-17}v8M${x} ${y-4}v8M${x} ${y+9}v8M${x} ${y-13}h20v-27M${x} ${y+13}h20v27M${x} ${y}h20v${p?-13:13}"/>`+(p?`<path class="fl" d="M${x+14} ${y}l-9 -5v10z"/>`:`<path class="fl" d="M${x+1} ${y}l9 -5v10z"/>`);}
+function oa(x,y,o={}){const t=o.top||'+',b=t==='+'?'−':'+';return `<path class="s" d="M${x} ${y-42}V${y+42}L${x+76} ${y}Z"/><path class="w" d="M${x-24} ${y-20}h24M${x-24} ${y+20}h24M${x+76} ${y}h20"/>`+tx(x+8,y-15,t,'start','big')+tx(x+8,y+26,b,'start','big');}
+function plot(X,Y,W,H,o){
+ const sx=v=>X+(v-o.x[0])/(o.x[1]-o.x[0])*W,sy=v=>Y+H-(Math.max(o.y[0],Math.min(o.y[1],v))-o.y[0])/(o.y[1]-o.y[0])*H;
+ let s=`<rect class="pbg" x="${X}" y="${Y}" width="${W}" height="${H}"/>`;
+ (o.xt||[]).forEach(t=>{s+=`<path class="gl" d="M${sx(t)} ${Y}V${Y+H}"/>`+tx(sx(t),Y+H+16,nf(t,o.xd||0),'middle','sm');});
+ (o.yt||[]).forEach(t=>{s+=`<path class="gl" d="M${X} ${sy(t)}H${X+W}"/>`+tx(X-6,sy(t)+4,nf(t,o.yd||0),'end','sm');});
+ if(o.zero)s+=`<path class="ax" d="M${X} ${sy(0)}H${X+W}"/>`;
+ (o.band||[]).forEach(b=>{s+=`<rect x="${sx(b[0])}" y="${Y}" width="${sx(b[1])-sx(b[0])}" height="${H}" fill="${b[2]}" opacity=".12"/>`+(sx(b[1])-sx(b[0])>44?tx((sx(b[0])+sx(b[1]))/2,Y+H-8,b[3],'middle','sm'):'');});
+ (o.ser||[]).forEach(r=>{s+=`<path class="${r.c}" d="${r.p.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join('')}"/>`;});
+ if(o.cur!==undefined)s+=`<path class="cur" d="M${sx(o.cur)} ${Y}V${Y+H}"/>`;
+ (o.pts||[]).forEach(q=>{s+=`<circle class="mk" cx="${sx(q[0])}" cy="${sy(q[1])}" r="5"/>`;});
+ s+=tx(X+W,Y+H+34,o.xl,'end','sm')+tx(X,Y-8,o.yl,'start','sm');
+ if(o.leg&&o.leg.length)s+=`<rect x="${X+W-158}" y="${Y+3}" width="155" height="${o.leg.length*18+4}" fill="var(--bg)" opacity=".92"/>`;(o.leg||[]).forEach((l,i)=>{const ly=Y+14+i*18,lx=X+W-150;s+=`<path class="${l[0]}" d="M${lx} ${ly-4}h26"/>`+tx(lx+32,ly,l[1],'start','sm');});
+ return s;
+}
+const rng=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+
+/* ---------- fișele ---------- */
+const nl=(x,y,t,d='r',c='')=>{const w=t.length*7.4+18;const p=d==='r'?`M${x} ${y}L${x+9} ${y-11}H${x+w}V${y+11}H${x+9}Z`:`M${x} ${y}L${x-9} ${y-11}H${x-w}V${y+11}H${x-9}Z`;return `<path class="s${c?' '+c:''}" d="${p}"/>`+tx(d==='r'?x+12:x-w+6,y+4.5,t,'start','ref');};
+const pwr=(x,y,t,d='u')=>d==='u'?`<path class="w" d="M${x} ${y}V${y-14}M${x-11} ${y-14}h22"/>`+tx(x,y-20,t,'middle','ref'):`<path class="w" d="M${x} ${y}V${y+14}M${x-11} ${y+14}h22"/>`+tx(x,y+30,t,'middle','ref');
+const xg=(x,y)=>`<path class="w hot" d="M${x-7} ${y-7}l14 14M${x+7} ${y-7}l-14 14"/>`;
+const box=(x,y,w,h,t,v)=>`<rect class="s" x="${x}" y="${y}" width="${w}" height="${h}"/>`+tx(x+w/2,y+h/2-2,t,'middle','ref')+(v?tx(x+w/2,y+h/2+14,v,'middle','val'):'');
+const ADD={"21": ["Conductorul leagă două terminale; pe schemă e ideal (R = 0), pe aeronavă are rezistență proporțională cu lungimea.", "Duce curentul de la bară la consumator și înapoi.", "Circuit de alimentare a unui consumator: bară → conductor → consumator → masă.", "tensiunea barei, 28 V", "tensiunea pe consumator, 28 V minus căderile pe conductoare", "Căderea de tensiune pe cablu se calculează pentru ducere și întoarcere; masa structurală are și ea rezistență.", "multimetru pe V c.c., sub sarcină, între capetele conductorului", "microohmmetru (metoda celor patru fire) pentru rezistența conductorului"], "22": ["Nodul e mulțimea punctelor legate prin conductoare; are o singură tensiune.", "Nodul A e ieșirea divizorului și intrarea filtrului C1.", "Divizor cu filtru: dă o tensiune fixă, fără perturbații rapide.", "12 V", "U<sub>A</sub> = 12·R2/(R1 + R2)", "Numărul de noduri, nu numărul de conductoare, dă numărul de tensiuni distincte de măsurat.", "multimetru pe V c.c. în orice punct al nodului", "—"], "23": ["Încrucișarea fără punct nu e legătură; punctul plin marchează nodul.", "S1 comandă doar ramura LED2; ramura LED1 e independentă.", "Două circuite paralele independente desenate cu o încrucișare.", "+9 V și starea lui S1", "starea LED1 (permanent) și LED2 (după S1)", "Legătura reală se confirmă cu ohmmetrul; citirea desenului e doar ipoteza.", "ohmmetru, fără tensiune", "tester de continuitate"], "24": ["Joncțiunea în T e întotdeauna legătură; R2 e rezistor de pull-down.", "R1 aplică comanda, R2 fixează baza la 0 V în lipsa comenzii, tranzistorul comandă LED-ul.", "Etaj de comandă cu intrare protejată la starea „în gol”.", "comanda IN: 0 V, 5 V sau în gol", "curentul prin LED: 0 sau 9,8 mA", "Rezistorul de pull-down asigură o stare definită și la un fir întrerupt pe intrare: sarcina rămâne oprită (stare sigură).", "multimetru pe V c.c. (bază, colector)", "osciloscop pe bază, pentru perturbații culese de intrarea în gol"], "25": ["Eticheta de rețea leagă puncte îndepărtate cu același nume; R1–R2 formează divizorul; R3–C1 formează filtrul.", "Divizorul scalează, filtrul atenuează perturbațiile, convertorul transformă tensiunea în număr.", "Lanț de măsurare a tensiunii barei: bară → divizor → filtru → convertor analog–numeric.", "tensiunea barei, 18–32 V", "codul numeric 0–4095", "Eroarea lanțului e suma erorilor divizorului, referinței și cuantizării (vezi Modulul 4, fișa 79).", "multimetru pe V c.c. în BAT_DIV și la bară", "calibrator de tensiune în locul barei, pentru verificarea întregului lanț"], "26": ["Simbolul de masă repetat e același nod; fiecare componentă are drumul ei de întoarcere.", "Masa lui U1 e referința stabilizatorului; masa lui C2 asigură stabilitatea; masa LED-ului închide circuitul.", "Sursă stabilizată de 5 V cu indicator.", "12 V", "5 V și curentul indicatorului", "Pinul de masă al unui stabilizator e referința lui: întrerupt, ieșirea crește necontrolat. E cel mai periculos defect de masă.", "multimetru pe V c.c. între masa componentei și masa sursei, sub sarcină", "microohmmetru pentru legăturile de masă"], "27": ["Simbolul de alimentare repetat e același nod; pinul RESET e o intrare de control.", "+9 V alimentează rețeaua de temporizare, integratul și condensatorul de decuplare; RESET ținut la +9 V permite funcționarea.", "Oscilator astabil cu alimentare distribuită prin etichete.", "+9 V", "impulsuri ≈ 1,5 Hz", "Pinii de control (RESET, ENABLE) se verifică imediat după alimentare: un nivel greșit oprește circuitul fără niciun alt simptom.", "multimetru pe V c.c. pe pinii 8 și 4", "osciloscop pe ieșire"], "28": ["Trimiterea pe altă pagină indică pagina și zona unde continuă conductorul.", "Leagă sursa de pe pagina 1 de consumatorul de pe pagina 2.", "Schemă de alimentare a pompei pe două pagini: protecție și filtrare → comutator → motor.", "+28 V la J1", "alimentarea motorului M1", "Trimiterea înapoi trebuie să ducă în locul de plecare; altfel foile sunt din revizii diferite.", "ohmmetru între capete, la pinii conectoarelor", "tester de cablaj"], "29": ["Magistrala grupează conductoare paralele; fiecare conductor își păstrează numele.", "Fiecare linie transmite un bit; împreună transmit un octet.", "Interfață paralelă de date între microcontroler și afișaj.", "octetul scris de U1", "octetul citit de U2", "Un scurtcircuit între două linii face biții respectivi mereu egali; eroarea de date pare aleatoare.", "osciloscop sau analizor logic", "multimetru pe V c.c. pentru niveluri statice; ohmmetru între linii, fără tensiune"], "30": ["Conectorul face legătura dintre placă și cablaj; fiecare pin are un nume.", "Pinii separă alimentarea, masa de putere, semnalul, masa de semnal și ecranul.", "Interfața echipamentului cu aeronava.", "alimentare și semnal din cablaj", "aceleași mărimi, pe placă", "Desenul conectorului precizează din ce parte e văzut; fața și spatele sunt în oglindă.", "multimetru pe V c.c. pe spatele conectorului, cu adaptor", "cutie de test (breakout box) intercalată între conector și echipament"], "31": ["Rezistoarele în serie sunt parcurse de același curent; tensiunea se împarte proporțional cu rezistențele.", "Fiecare rezistor preia o parte din tensiunea sursei.", "Circuit serie: împarte tensiunea.", "9 V", "căderile U<sub>1</sub>, U<sub>2</sub>, U<sub>3</sub>, cu suma 9 V", "La o întrerupere, toată tensiunea sursei apare pe elementul întrerupt: baza metodei căderilor de tensiune.", "multimetru pe V c.c. pe fiecare element; pe mA în serie", "clește ampermetric de c.c."], "32": ["Consumatorii în paralel au aceeași tensiune; curenții lor se adună.", "Disjunctorul e în serie cu grupul și vede curentul total.", "Bară de distribuție cu protecție comună.", "28 V", "curenții consumatorilor și curentul total prin disjunctor", "Disjunctorul protejează conductorul comun; un consumator defect poate deconecta și consumatorii sănătoși de pe același circuit.", "clește ampermetric pe fiecare ramură", "ampermetru în serie, cu circuitul întrerupt pentru montare"], "33": ["Divizorul R1–R2 dă tensiunea de referință; C1 o filtrează; repetorul o copiază fără să o încarce.", "Repetorul izolează divizorul de sarcină.", "Sursă de referință cu tampon.", "12 V", "4,8 V, independentă de sarcină", "Orice aparat conectat la un nod de impedanță mare îl încarcă; rezistența internă a voltmetrului face parte din circuit.", "multimetru digital de 10 MΩ", "voltmetru electronic cu impedanță de intrare mai mare"], "34": ["C1 și C2 cuplează semnalul; R1–R2 polarizează baza; R3 și R4 stabilesc punctul static; C3 decuplează emitorul.", "Tranzistorul amplifică; rețeaua de polarizare îl ține în zona activă.", "Etaj amplificator cu emitor comun.", "semnal mic, de ordinul milivolților", "semnal amplificat și inversat", "Punctul static (c.c.) se verifică întotdeauna înaintea semnalului: fără el, semnalul nu are cum să fie corect.", "multimetru pe V c.c. (punctul static); osciloscop (semnalul)", "generator de semnal la intrare pentru o excitație cunoscută"], "35": ["Pinul 6 alimentează integratul; C3 e rezervorul local; RV1 reglează nivelul; C2 cuplează difuzorul.", "Calea alimentării face integratul funcțional; calea semnalului transportă informația.", "Amplificator audio de putere.", "semnal de la sursă; +9 V", "semnal amplificat în difuzor", "Depanarea începe pe calea alimentării, apoi trece pe calea semnalului.", "multimetru pe V c.c. (pinii 6, 4, 5); osciloscop (semnalul)", "generator de semnal audio și difuzor de test"], "36": ["Punctele de test sunt locuri de măsurare pregătite, cu valori nominale.", "TP1 verifică intrarea protejată; TP2 ieșirea stabilizată; TP3 e referința.", "Sursă de 5 V cu protecție la intrare.", "12 V (28 V în exemplu)", "5,0 V", "Valorile TP se compară cu toleranța din documentație, nu cu valoarea exactă.", "multimetru pe V c.c., COM pe TP3", "osciloscop pentru riplu"], "37": ["Jumperul alege o variantă; rezistorul de 0 Ω e o punte demontabilă; DNP marchează o componentă nemontată; NC un pin neconectat.", "Jumperul alege alimentarea senzorului; R1 (dacă e montat) e pull-up pe ieșirea cu drenă deschisă.", "Interfața unui senzor configurabil.", "+5 V sau +3,3 V", "semnalul SIG", "Configurația reală a plăcii se stabilește din placă și din note, nu din desen.", "multimetru pe V c.c. (VCC senzor, SIG)", "inspecție vizuală cu lupa"], "38": ["Blocul U1C reprezintă pinii de alimentare ai integratului.", "Alimentarea face funcțional amplificatorul U1A.", "Amplificator neinversor cu alimentare desenată separat.", "tensiunea de intrare", "11·U<sub>in</sub>", "Alimentarea nedesenată există pe capsulă; o cauți în bloc separat, note sau foaia de catalog.", "multimetru pe V c.c. între pinii 8 și 4", "—"], "39": ["U1A, U1B și U1C sunt părți ale aceleiași capsule.", "U1A copiază intrarea, U1B o amplifică de 2 ori, U1C le alimentează.", "Lanț repetor + amplificator în aceeași capsulă.", "tensiunea de intrare", "2·U<sub>in</sub>", "Un defect al capsulei afectează toate părțile: cauză comună.", "multimetru pe V c.c. pe pinii 1, 7, 8, 4", "osciloscop pentru semnale variabile"], "40": ["Colorarea separă rețelele; bifele marchează punctele verificate.", "—", "Metodă de lucru pe un circuit releu–tranzistor.", "comanda IN", "starea lămpii", "Segmentele de aceeași culoare separate de o componentă sunt noduri diferite.", "—", "—"], "41": ["Disjunctorul protejează circuitul; conectorii fac legătura între panouri și echipamente; îmbinarea ramifică circuitul; prizele de masă închid circuitul prin structură.", "Fiecare element e un segment al drumului curentului de la bară la far și înapoi.", "Circuitul de alimentare al farurilor anticoliziune.", "DC BUS 2, 28 V, și comanda S4", "lumina intermitentă a celor două faruri", "Defectul se localizează prin tensiunile măsurate pe traseu, sub sarcină, de la bară spre masă.", "multimetru pe V c.c. la pinii conectoarelor; microohmmetru pe prizele de masă", "cutie de test intercalată; clește ampermetric de c.c."]};
+const addH=a=>{const L=[['Elementul (singur)',a[0]],['Rolul în bloc',a[1]],['Blocul: ce face',a[2]],['Intră în bloc',a[3]],['Iese din bloc',a[4]]].filter(x=>x[1]&&x[1]!=='—');return `<div class="gapb"><h3>Precizări tehnice</h3><dl class="addl">${L.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl><p><b>Precizare:</b> ${a[5]}</p></div>`;};
+const insH=a=>a&&a[6]&&a[6]!=='—'?`<p><b>Instrumentul:</b> ${a[6]}.</p>${a[7]&&a[7]!=='—'?`<p><b>Alternativa:</b> ${a[7]}.</p>`:''}`:'';
+const F=[
+{n:21,t:'Firul: o legătură ideală',g:'Fire și noduri',
+ from:'<b>De unde venim.</b> În Modulul 1 am învățat să recunoaștem piesele. Pasul al doilea al citirii e conexiunea: ce e legat cu ce. Începem cu cel mai simplu element, linia desenată între două piese.',
+ st:{m:'ideal',L:15},
+ ctl:[{k:'m',l:'Modelul conductorului',o:[['ideal','ideal (schemă)'],['real','real: cablu AWG 20']]},{k:'L',l:'Lungimea traseului până la consumator',min:0,max:30,st:1,f:v=>v+' m'}],
+ calc(s){const Rl=78.4,rw=s.m==='real'?0.0333*s.L:0,I=28/(Rl+2*rw);return {I,rw,uab:I*rw,ul:I*Rl,P:I*I*2*rw};},
+ draw(s,r){const real=s.m==='real';const pl=rng(0,30,60);return pill(20,46,'DC BUS 28 V','r')+wr('M128 40H160V80H230V40H300V90H380V40H460V80',true)+`<circle class="dt" cx="170" cy="80" r="4"/><circle class="dt" cx="370" cy="40" r="4"/>`+tx(170,104,'A','middle','ref')+tx(370,30,'B','middle','ref')+cp('lmp',460,80,460,180,{l:'LA1',v:'28 V / 10 W',glow:r.ul/28,on:true})+wr('M460 180V250H40V60',true)+gnd(250,250)+(real?tx(300,140,'R fir = '+nf(r.rw,2)+' Ω pe ducere, la fel pe întoarcere','middle','sm'):tx(300,140,'pe schemă: R fir = 0','middle','sm'))+pill(200,212,'U<tspan dy="3" font-size="10">AB</tspan><tspan dy="-3"> = '+nf(r.uab,3)+' V</tspan>')+pill(330,212,'U<tspan dy="3" font-size="10">LA1</tspan><tspan dy="-3"> = '+nf(r.ul,2)+' V</tspan>','r')
+ +plot(560,40,180,200,{x:[0,30],y:[26,28.2],xt:[0,15,30],yt:[26,27,28],xl:'lungimea traseului [m]',yl:'U pe consumator [V]',ser:[{c:'p2',p:pl.map(L=>[L,28])},{c:'p1',p:pl.map(L=>{const rw=0.0333*L,I=28/(78.4+2*rw);return [L,I*78.4];})}],leg:[['p2','ideal'],['p1','AWG 20']],pts:[[s.L,r.ul]]});},
+ out(s,r){return s.m==='ideal'?`<div class="f">Fir ideal: R = 0 ⇒ U<sub>AB</sub> = I·0 = <b>0 V</b>, oricât de lung și cotit ar fi desenat</div><div class="f">I = 28 V / 78,4 Ω = <b>${nf(r.I,3)} A</b></div>`:`<div class="f">R<sub>fir</sub> = ρ'·L = 33,3 mΩ/m · ${s.L} m = <b>${nf(r.rw,3)} Ω</b> (AWG 20)</div><div class="f">I = 28 / (78,4 + 2·${nf(r.rw,3)}) = <b>${nf(r.I,3)} A</b></div><div class="f">U<sub>AB</sub> = I·R<sub>fir</sub> = <b>${nf(r.uab,3)} V</b>; pe consumator: <b>${nf(r.ul,2)} V</b></div><div class="f">Pierderi în cablaj: P = I²·2R<sub>fir</sub> = <b>${nf(r.P,2)} W</b></div>`;},
+ why:'<p>Pe schemă, o linie înseamnă doar „aceste două terminale sunt legate”. Lungimea, coturile și poziția pe foaie sunt alese de desenator ca să fie ușor de citit. Linia nu are rezistență, deci între două puncte de pe același fir diferența de potențial este zero.</p><p>Conductorul real are rezistență. Pe o placă, câțiva centimetri de traseu nu contează. Pe aeronavă, un consumator poate fi la zeci de metri de bara de distribuție, iar căderea de tensiune pe cablu devine un criteriu de dimensionare.</p>',
+ meas:'<ul><li>Între două puncte ale aceluiași conductor, sub sarcină: ≈ 0 V pe o placă; câteva zecimi de volt pe un cablu lung de aeronavă.</li><li>Fără tensiune, cu ohmmetrul: ≈ 0 Ω (continuitate).</li><li>Pentru rezistențe de ordinul miliohmilor se folosește metoda cu patru fire (microohmmetru), nu ohmmetrul obișnuit.</li></ul>',
+ av:'Secțiunea conductoarelor de bord se alege după doi parametri: încălzirea admisă și căderea de tensiune admisă între bară și consumator. Cablajul are masă importantă, deci secțiunea nu se supradimensionează. De aceea pe schemele de cablaj fiecare conductor are scrisă secțiunea (gauge, după sistemul AWG).',
+ strip:[['wire','fir: o legătură'],['wire2','același fir, cotit']],
+ next:'<b>Mai departe.</b> Un fir leagă două terminale. Când se întâlnesc mai multe fire, toate formează un singur nod, cu o singură tensiune. Fișa 22.'},
+
+{n:22,t:'Nodul: tot ce e legat împreună',g:'Fire și noduri',
+ from:'<b>De unde venim.</b> Pe un fir ideal tensiunea e aceeași peste tot. Dacă mai multe fire și terminale se unesc, tot ansamblul are o singură tensiune: un nod.',
+ st:{sel:'A',r2:10},
+ ctl:[{k:'sel',l:'Evidențiază nodul',o:[['P','+12 V'],['A','A'],['M','masa']]},{k:'r2',l:'R2',min:1,max:47,st:1,f:v=>v+' kΩ'}],
+ calc(s){return {va:12*s.r2/(10+s.r2)};},
+ draw(s,r){const h=k=>s.sel===k?'hl':'';return cp('vs',60,240,60,120,{l:'V1',v:'12 V',side:'l'})+wr('M60 120V50H220V70',h('P'))+cp('res',220,70,220,140,{l:'R1',v:'10 kΩ'})+wr('M220 140V160M220 160H330V180M330 160H430',h('A'))+cp('res',220,160,220,240,{l:'R2',v:s.r2+' kΩ',side:'l'})+cp('cap',330,180,330,240,{l:'C1',v:'100 nF'})+wr('M60 240V270H330V240M220 240V270',h('M'))+dots([220,160],[330,160],[220,270])+gnd(140,270)+pill(434,165,'Vout = '+nf(r.va,2)+' V')+tx(206,156,'A','end','ref')
+ +`<rect x="520" y="40" width="220" height="150" class="s"/>`+[['P','+12 V','V1(+), R1','12,0 V'],['A','A','R1, R2, C1, Vout',nf(r.va,2)+' V'],['M','masa','V1(−), R2, C1','0 V']].map((q,i)=>{const y=70+i*42;return `<rect x="526" y="${y-18}" width="208" height="36" fill="${s.sel===q[0]?'color-mix(in srgb,var(--car) 14%,transparent)':'none'}"/>`+tx(534,y-2,q[1],'start','ref')+tx(534,y+13,q[2],'start','sm')+tx(726,y+4,q[3],'end','ref');}).join('');},
+ out(s,r){return `<div class="f">U<sub>A</sub> = 12 V · R2/(R1 + R2) = 12 · ${s.r2}/(10 + ${s.r2}) = <b>${nf(r.va,2)} V</b></div><p>Schema are <b>3 noduri</b>. Colțurile nu sunt noduri noi: e același conductor care își schimbă direcția. Punctul plin marchează locul unde se întâlnesc trei sau mai multe conductoare.</p><p class="small">C1 are bornele pe nodurile A și masă, deci are aceeași tensiune ca R2: sunt în paralel.</p>`;},
+ why:'<p>Nodul este mulțimea tuturor punctelor legate între ele prin conductoare, fără nicio componentă între ele. Toate au același potențial. De aceea, când citești o schemă, numeri nodurile, nu firele: fiecare nod are o singură tensiune față de masă.</p><p>Componentele „stau între noduri”. Două componente care au ambele borne pe aceleași două noduri sunt în paralel, oricum ar fi desenate.</p>',
+ meas:'<ul><li>Tensiunea unui nod se măsoară în oricare punct al lui, față de masă.</li><li>Între două puncte ale aceluiași nod: 0 V sub tensiune, ≈ 0 Ω fără tensiune.</li><li>Aici: nodul A = 6 V cu R2 = 10 kΩ.</li></ul>',
+ av:'Pe aeronavă, un nod poate fi întins pe mai multe echipamente: un conductor pleacă de la un conector, trece printr-o îmbinare (splice) și ajunge la trei consumatori. În manualul de cablaj, toate acele segmente au același număr de bază al firului.',
+ strip:[['dotj','nod: punct plin'],['corner','colț: același fir']],
+ next:'<b>Mai departe.</b> Punctul plin marchează legătura. Ce înseamnă atunci două linii care se taie fără punct? Fișa 23.'},
+
+{n:23,t:'Încrucișare cu și fără contact',g:'Fire și noduri',
+ from:'<b>De unde venim.</b> Punctul plin face nodul. O încrucișare fără punct înseamnă că firele trec unul peste altul fără să se atingă. Un singur punct schimbă funcționarea circuitului.',
+ st:{s1:'d',dot:'nu'},
+ ctl:[{k:'s1',l:'S1',o:[['d','deschis'],['i','închis']]},{k:'dot',l:'La încrucișare',o:[['nu','fără punct (corect)'],['da','cu punct (citire greșită)']]}],
+ calc(s){return {l1:true,l2:s.s1==='i'||s.dot==='da'};},
+ draw(s,r){const d=s.dot==='da';return pill(20,46,'+9 V')+wr('M70 40H400')+cp('sw',120,40,120,110,{l:'S1',v:'',closed:s.s1==='i',side:'l'})+wr('M120 110V120H380V140',r.l2?true:'')+wr('M220 40V170',true)+cp('res',220,170,220,220,{l:'R1',v:'680 Ω',on:true})+cp('led',220,220,220,270,{l:'LED1',v:'',glow:1,on:true})+cp('res',380,140,380,200,{l:'R2',v:'680 Ω',on:r.l2})+cp('led',380,200,380,260,{l:'LED2',v:'',glow:r.l2?1:0,on:r.l2})+wr('M220 270V290H380V260')+dots([220,40],[120,40],[220,290])+gnd(300,290)+(d?`<circle cx="220" cy="120" r="6" class="dt" style="fill:var(--car)"/>`:'')
+ +tx(560,60,'Cele patru desene','middle','ref')+[['fără contact','x0'],['fără contact, cu puntiță','xh'],['cu contact','xd'],['cu contact, decalat','xo']].map((q,i)=>{const y=96+i*48,X=600;return tx(470,y+4,q[0],'start','sm')+X2[q[1]](690,y);}).join('');},
+ out(s,r){return `<div class="f">I<sub>LED</sub> = (9 − 2) V / 680 Ω ≈ <b>10 mA</b></div><p>LED1: aprins permanent. LED2: <b>${r.l2?'aprins':'stins'}</b>.</p>${s.dot==='da'?'<div class="warn">Cu punct la încrucișare, firul lui S1 e legat la ramura lui LED1, adică direct la +9 V. LED2 rămâne aprins orice ai face cu S1: comutatorul pare defect, deși e o eroare de citire.</div>':''}`;},
+ why:'<p>Convenția IEC: legătura se marchează cu punct plin. Două conductoare care se taie fără punct nu au contact. Unele scheme mai vechi desenează o „puntiță” (un semicerc) peste conductorul care trece, ca să nu existe nicio îndoială.</p><p>Desenatorii atenți evită să pună un punct de legătură exact pe o încrucișare (cruce cu patru fire). La o copie de calitate slabă punctul se pierde și legătura dispare la citire. În locul ei se desenează două ramificații în T decalate.</p>',
+ meas:'<ul><li>Fără tensiune, cu ohmmetrul, între cele două conductoare care se încrucișează: „OL” dacă nu există contact.</li><li>Sub tensiune: pe un conductor 9 V, pe celălalt tensiunea lui proprie (aici 0 V cu S1 deschis).</li></ul>',
+ av:'Schemele de aeronavă sunt dense și sunt consultate des pe ecran mic sau tipărite la scară redusă. Convențiile de încrucișare sunt explicate în partea introductivă a manualului de cablaj. Înainte să interpretezi o încrucișare pe o schemă nouă, verifici convenția acelui manual.',
+ strip:[['x0','fără contact'],['xh','puntiță'],['xd','cu contact'],['xo','T decalat']],
+ next:'<b>Mai departe.</b> Am văzut că punctul pe o cruce poate fi pierdut. Varianta sigură e joncțiunea în T, care e legătură chiar și fără punct. Fișa 24.'},
+
+{n:24,t:'Joncțiunea în T',g:'Fire și noduri',
+ from:'<b>De unde venim.</b> Încrucișarea fără punct nu e legătură. Ramificația în T este întotdeauna legătură, cu sau fără punct, pentru că un fir nu se poate opri în mijlocul altui fir fără să se lege de el.',
+ st:{in:'5',st:'t'},
+ ctl:[{k:'in',l:'Intrarea IN',o:[['0','0 V'],['5','5 V'],['aer','în gol']]},{k:'st',l:'Desenul nodului bazei',o:[['t','două T decalate'],['x','cruce cu 4 fire']]}],
+ calc(s){if(s.in!=='5')return {ib:0,ic:0,vb:0};const ib=(5-0.65)/4.7-0.65/10,ic=Math.min(200*ib,9.8);return {ib,ic,vb:0.65};},
+ draw(s,r){const on=r.ic>0;const t=s.st==='t';return pill(20,186,'IN '+(s.in==='aer'?'în gol':s.in+' V'),'k')+wr('M90 180H110',on)+cp('res',110,180,200,180,{l:'R1',v:'4,7 kΩ',on})+wr('M200 180H258',on)+(t?wr('M220 180V200')+cp('res',220,200,220,262,{l:'R2',v:'10 kΩ',side:'l'})+wr('M240 180V120')+dots([220,180],[240,180]):wr('M220 180V200')+cp('res',220,200,220,262,{l:'R2',v:'10 kΩ',side:'l'})+wr('M220 180V120')+`<circle class="dt" cx="220" cy="180" r="2.4"/>`)+pill(t?234:214,118,'TP_B '+nf(r.vb,2)+' V','','end')+npn(280,180)+wr('M300 140V130',on)+tx(320,110,'LED1','start','ref')+cp('res',300,80,300,40,{l:'R3',v:'1 kΩ',on})+wr('M220 262V280H300V220',on)+wr('M300 220V220')+dots([300,280])+gnd(260,280)+pwr(300,40,'+12 V')
+ +`<g transform="translate(0 0)">${cp('led',300,80,300,130,{l:'',v:'',glow:on?1:0,on})}</g>`
+ +tx(470,60,t?'✓ Corect: două T decalate':'✗ Riscant: cruce cu 4 fire','start','ref')+tx(470,82,t?'Legătura se vede și fără puncte.':'Dacă punctul se pierde la copiere,','start','sm')+tx(470,100,t?'':'pare o încrucișare fără contact.','start','sm')+pill(470,160,'I<tspan dy="3" font-size="10">C</tspan><tspan dy="-3"> = '+nf(r.ic,1)+' mA</tspan>','r');},
+ out(s,r){return s.in==='5'?`<div class="f">I<sub>B</sub> = (5 − 0,65)/4,7 kΩ − 0,65/10 kΩ = 0,926 − 0,065 = <b>${nf(r.ib,3)} mA</b></div><div class="f">I<sub>C</sub> = min(β·I<sub>B</sub>; (12 − 2 − 0,2)/1 kΩ) = <b>${nf(r.ic,1)} mA</b>: saturat, LED aprins</div><p class="small">Prin R2 se pierde din curentul de bază doar 0,065 mA.</p>`:`<div class="f">${s.in==='aer'?'Intrarea în gol: R2 aduce baza la 0 V (pull-down).':'Intrarea la 0 V.'} U<sub>BE</sub> = 0 ⇒ Q1 blocat, LED stins</div>`;},
+ why:'<p>Joncțiunea în T are trei conductoare care se întâlnesc. Pentru că un conductor nu se poate termina în mijlocul altuia fără contact, desenul în T nu are altă interpretare: e un nod. Punctul pe T e o confirmare, nu o condiție.</p><p>R2 e un rezistor de pull-down: când intrarea nu e comandată (în gol), el fixează baza la 0 V, ca tranzistorul să rămână blocat și să nu reacționeze la perturbații.</p>',
+ meas:'<ul><li>La nodul bazei: ≈ 0,65 V cu IN = 5 V; 0 V cu IN la 0 V sau în gol.</li><li>Pe colector: ≈ 0,2 V când LED-ul e aprins, ≈ 12 − 2 V când e stins (LED-ul nu conduce, colectorul „urcă”).</li></ul>',
+ av:'Pe aeronavă, ramificația unui conductor se face printr-o îmbinare sertizată (splice), notată în manualul de cablaj cu un simbol și un cod propriu (de exemplu SP12). Pe schemă apare ca un T; pe avion e un manșon sertizat sub izolație, ascunsă în fasciculul de cabluri.',
+ strip:[['tj','T: mereu legătură'],['xd','cruce cu punct'],['xo','T decalat']],
+ next:'<b>Mai departe.</b> Uneori două puncte ale aceluiași nod sunt atât de departe pe foaie încât firul dintre ele ar încurca desenul. Atunci desenatorul nu mai trage firul: îi dă un nume. Fișa 25.'},
+
+{n:25,t:'Etichetele de rețea',g:'Nume în loc de fire',
+ from:'<b>De unde venim.</b> Un nod poate avea capetele departe unul de altul. În loc să tragă un conductor lung peste toată foaia, desenatorul pune la fiecare capăt aceeași etichetă. Același nume, același nod.',
+ st:{v:28,lab:'ok'},
+ ctl:[{k:'v',l:'Tensiunea barei DC BUS',min:18,max:32,st:0.5,f:v=>nf(v,1)+' V'},{k:'lab',l:'Eticheta din dreapta',o:[['ok','BAT_DIV'],['err','BAT-DIV (greșit)']]}],
+ calc(s){const d=s.v*10/92;return {d,adc:s.lab==='ok'?d:null,code:s.lab==='ok'?Math.round(d/3.3*4095):null};},
+ draw(s,r){const ok=s.lab==='ok';return pill(80,36,'DC BUS '+nf(s.v,1)+' V','r')+wr('M150 44V60')+cp('res',150,60,150,140,{l:'R1',v:'82 kΩ',side:'l'})+wr('M150 140V160H200')+cp('res',150,160,150,240,{l:'R2',v:'10 kΩ',side:'l'})+gnd(150,240)+dots([150,160])+nl(200,160,'BAT_DIV')+pill(150,200,nf(r.d,2)+' V','')
+ +nl(370,110,ok?'BAT_DIV':'BAT-DIV','l',ok?'':'hot')+cp('res',370,110,470,110,{l:'R3',v:'1 kΩ'})+wr('M470 110H520')+cp('cap',490,110,490,190,{l:'C1',v:'100 nF'})+gnd(490,190)+dots([490,110])+nl(520,110,'ADC_IN')+box(620,80,120,70,'ADC 12 biți','U<tspan dy="3" font-size="9">ref</tspan><tspan dy="-3"> = 3,3 V</tspan>')+wr('M600 110H620')+pill(620,190,r.adc===null?'intrare în gol':'cod '+r.code,'k')
+ +(ok?`<path class="inv" d="M290 160C320 160 260 110 290 110"/>`+tx(250,240,'același nume = același nod','start','sm'):tx(230,240,'un caracter diferit = alt nod: nelegat!','start','sm'));},
+ out(s,r){return `<div class="f">U<sub>BAT_DIV</sub> = U<sub>bară</sub> · R2/(R1 + R2) = ${nf(s.v,1)} · 10/92 = <b>${nf(r.d,3)} V</b></div>${r.adc===null?'<div class="warn">Etichetele nu sunt identice. Intrarea convertorului rămâne în gol: citirea e nedefinită, iar calculatorul afișează o tensiune a barei falsă.</div>':`<div class="f">Codul ADC = U/U<sub>ref</sub> · 4095 = ${nf(r.d,3)}/3,3 · 4095 = <b>${r.code}</b></div><div class="f">Filtrul R3–C1: f<sub>c</sub> = 1/(2π·1 kΩ·100 nF) ≈ <b>1,6 kHz</b></div><p class="small">Calculatorul face drumul invers: U<sub>bară</sub> = cod · 3,3/4095 · 92/10.</p>`}`;},
+ why:'<p>O etichetă de rețea (nume de nod) e un conductor invizibil. Programul de proiectare leagă automat toate punctele care au exact același nume. „Exact” înseamnă literă cu literă: BAT_DIV și BAT-DIV sunt două noduri diferite, fără legătură.</p><p>Divizorul R1–R2 aduce tensiunea barei de 28 V în domeniul convertorului analog–numeric (0–3,3 V). R3 și C1 formează un filtru trece-jos care atenuează perturbațiile de pe bară înainte de eșantionare.</p>',
+ meas:'<ul><li>Fără tensiune, cu ohmmetrul, între două etichete cu același nume: ≈ 0 Ω.</li><li>Sub tensiune: aceeași tensiune la ambele etichete; aici ≈ 3,04 V la 28 V pe bară.</li><li>Verifici că U<sub>BAT_DIV</sub>·9,2 dă tensiunea barei măsurată direct.</li></ul>',
+ av:'Monitorizarea tensiunii barelor se face exact așa: un divizor, un filtru și un convertor analog–numeric. Valoarea apare pe pagina de sistem electric a afișajelor din cabină. Dacă indicația diferă de tensiunea măsurată la bară, se verifică lanțul divizor–filtru–convertor, nicidecum generatorul.',
+ strip:[['nlr','etichetă de rețea'],['nlp','pereche: același nod']],
+ next:'<b>Mai departe.</b> Masa și alimentarea sunt și ele etichete de rețea, doar că au simbol propriu. Masa apare de cele mai multe ori. Fișa 26.'},
+
+{n:26,t:'Masa repetată',g:'Nume în loc de fire',
+ from:'<b>De unde venim.</b> Eticheta de rețea leagă puncte îndepărtate. Masa e eticheta folosită cel mai des: fiecare simbol de masă e legat la aceeași referință, fără să se deseneze conductorul.',
+ st:{f:'nu'},
+ ctl:[{k:'f',l:'Legătură de masă întreruptă',o:[['nu','niciuna'],['u1','pinul GND al lui U1'],['c2','C2'],['led','LED1']]}],
+ calc(s){const out=s.f==='u1'?10:5;return {out,led:s.f!=='led',iled:s.f==='led'?0:(out-2)/330*1000};},
+ draw(s,r){const g=(x,y,k)=>gnd(x,y)+(s.f===k?xg(x,y-6):'');return cp('vs',60,230,60,110,{l:'V1',v:'12 V',side:'l'})+wr('M60 110V80H240')+g(60,250)+wr('M60 230V250')+cp('cap',180,80,180,170,{l:'C1',v:'0,33 µF'})+g(180,190)+wr('M180 170V190')+dots([180,80])+`<rect class="s" x="240" y="60" width="90" height="50"/>`+tx(285,90,'7805','middle','ref')+tx(248,76,'IN','start','sm')+tx(322,76,'OUT','end','sm')+tx(285,106,'GND','middle','sm')+tx(285,52,'U1','middle','ref')+wr('M285 110V190')+g(285,190)+wr('M330 80H470',true)+cp('cap',390,80,390,170,{l:'C2',v:'100 nF'})+wr('M390 170V190')+g(390,190)+dots([390,80])+cp('res',470,80,470,140,{l:'R1',v:'330 Ω',on:r.led})+cp('led',470,140,470,200,{l:'LED1',v:'',glow:r.led?1:0,on:r.led})+wr('M470 200V220')+g(470,220)+pill(500,70,'ieșire '+nf(r.out,1)+' V',s.f==='u1'?'r':'')
+ +tx(560,250,'5 simboluri de masă, un singur nod','end','sm');},
+ out(s,r){const t={nu:'<p>Toate cele cinci simboluri de masă sunt același nod. Ieșirea: 5,0 V.</p>',u1:'<div class="warn">Pinul GND al stabilizatorului nu mai e legat la masă. Referința lui internă rămâne la un potențial nedefinit, iar ieșirea urcă necontrolat spre tensiunea de intrare, ≈ 10 V. Consumatorii de 5 V se pot distruge.</div>',c2:'<div class="warn">C2 nu mai e legat la masă: ieșirea rămâne în medie 5 V, dar stabilizatorul poate intra în oscilație și pe linie apar perturbații. Cu voltmetrul nu se vede; se vede la osciloscop.</div>',led:'<div class="warn">LED1 nu mai are drum de întoarcere: e stins, deși ieșirea are 5 V. Defectul nu e la sursă, ci la masa consumatorului.</div>'}[s.f];return `<div class="f">I<sub>LED</sub> = (${nf(r.out,0)} − 2) V / 330 Ω = <b>${nf(r.iled,1)} mA</b></div>`+t;},
+ why:'<p>Fiecare simbol de masă este o etichetă de rețea cu numele „masă”. Desenatorul îl repetă lângă fiecare componentă ca să nu traseze conductoare de întoarcere peste toată schema. Pe placă însă, conductorul există: un traseu sau un plan de masă.</p><p>Curentul care pleacă din sursă trebuie să se întoarcă la ea. Dacă drumul de întoarcere al unei componente e întrerupt, componenta nu funcționează sau funcționează greșit, chiar dacă tensiunea de alimentare e prezentă.</p>',
+ meas:'<ul><li>Fără tensiune, între oricare două simboluri de masă: ≈ 0 Ω.</li><li>Sub tensiune, între masa consumatorului și masa sursei: ≈ 0 V. O tensiune măsurabilă acolo înseamnă o legătură de masă cu rezistență mare.</li></ul>',
+ av:'Pe aeronavă, întoarcerea curentului se face prin structură, prin prize de masă (ground studs) la care se strâng papucii conductoarelor. O priză de masă slăbită sau corodată este una dintre cele mai frecvente cauze ale defectelor intermitente: echipamente care se resetează, indicații care fluctuează.',
+ strip:[['gnd','masă'],['gnd','același nod'],['gstud','priză de masă (aeronavă)']],
+ next:'<b>Mai departe.</b> Ce e valabil pentru masă e valabil și pentru alimentare: simbolul „+9 V” se repetă la fiecare pin care are nevoie de el. Fișa 27.'},
+
+{n:27,t:'Alimentarea repetată',g:'Nume în loc de fire',
+ from:'<b>De unde venim.</b> Masa se repetă; la fel alimentarea. Simbolul „+9 V” apare lângă fiecare pin care are nevoie de el, iar toate sunt legate la aceeași bornă pozitivă a sursei.',
+ st:{sh:'nu',rst:'sus'},
+ ctl:[{k:'sh',l:'Conductoarele nedesenate',o:[['nu','ascunse'],['da','arată-le']]},{k:'rst',l:'Pinul 4 (RESET)',o:[['sus','la +9 V'],['jos','la masă']]}],
+ calc(s){const T=0.693*(1+2*47)*1e3*10e-6;return {f:1/T,T,run:s.rst==='sus'};},
+ draw(s,r){const sh=s.sh==='da';return pwr(140,60,'+9 V')+cp('res',140,60,140,120,{l:'R1',v:'1 kΩ',side:'l'})+wr('M140 120H300')+cp('res',140,120,140,190,{l:'R2',v:'47 kΩ',side:'l'})+wr('M140 190H300M230 190V150H300')+dots([140,120],[140,190],[230,190])+cp('ecap',140,190,140,260,{l:'C1',v:'10 µF',side:'l'})+gnd(140,260)+`<rect class="s" x="300" y="90" width="120" height="140"/>`+tx(360,165,'NE555','middle','ref')+tx(360,182,'U1','middle','val')+tx(306,124,'DISCH 7','start','sm')+tx(306,154,'THRES 6','start','sm')+tx(306,194,'TRIG 2','start','sm')+tx(414,154,'3 OUT','end','sm')+wr('M330 90V60M390 90V60')+(s.rst==='sus'?pwr(330,60,'+9 V'):wr('M330 60V50H300V60')+gnd(300,60))+pwr(390,60,'+9 V')+tx(334,106,'4','start','sm')+tx(394,106,'8','start','sm')+wr('M360 230V250')+gnd(360,250)+wr('M420 150H470')+cp('res',470,150,470,200,{l:'R3',v:'470 Ω'})+`<g class="${r.run?'blink':''}" style="animation-duration:${r.T.toFixed(3)}s">`+cp('led',470,200,470,250,{l:'LED1',v:'',glow:r.run?1:0})+`</g>`+gnd(470,250)+pwr(560,120,'+9 V')+cp('cap',560,120,560,190,{l:'C3',v:'100 nF'})+gnd(560,190)
+ +`<rect x="640" y="40" width="100" height="120" class="s"/>`+tx(690,64,'sursa','middle','ref')+tx(690,84,'+9 V','middle','sm')+`<circle class="dt" cx="640" cy="80" r="3.5"/>`
+ +(sh?`<path class="inv" d="M140 46C300 10 560 30 640 80M330 46C420 30 560 50 640 80M390 46C460 40 600 60 640 80M560 106C600 100 620 90 640 80"/>`:'');},
+ out(s,r){return `<div class="f">f ≈ 1,44 / ((R1 + 2·R2)·C1) = 1,44 / (95 kΩ · 10 µF) = <b>${nf(r.f,2)} Hz</b></div>${r.run?'<p>Patru simboluri „+9 V”, un singur nod: R1, pinul 8 (VCC), pinul 4 (RESET) și C3.</p>':'<div class="warn">Pinul RESET ținut la masă oprește oscilatorul: ieșirea rămâne jos, LED-ul stins. La depanare, un pin RESET fără alimentare arată ca un integrat nefuncțional.</div>'}`;},
+ why:'<p>Simbolul de alimentare cu nume (+9 V, VCC, +5V) este o etichetă de rețea. Toate simbolurile cu același nume formează un nod, legat la borna pozitivă a sursei. Sursa însăși poate fi desenată pe altă pagină sau deloc.</p><p>Pinii de control ai integratelor (RESET, ENABLE) trebuie ținuți la un nivel definit. Aici RESET este legat la +9 V; dacă ar rămâne în gol sau la masă, circuitul s-ar opri.</p>',
+ meas:'<ul><li>La fiecare simbol +9 V: aceeași tensiune față de masă, 9 V.</li><li>Între pinii 8 și 1 ai lui U1: 9 V.</li><li>Pe pinul 4: 9 V; dacă e 0 V, cauți legătura lipsă, nu integratul defect.</li></ul>',
+ av:'Calculatoarele de bord au mai multe tensiuni interne (+5 V, +3,3 V, ±15 V) produse de surse proprii. Pe schemele lor, fiecare tensiune e o etichetă. Manualul componentei dă o tabelă cu tensiunile din punctele de test, prima verificare la banc.',
+ strip:[['vcc','+9 V'],['vcc','același nod',{v:'+9 V'}]],
+ next:'<b>Mai departe.</b> Când schema nu mai încape pe o pagină, eticheta trebuie să spună și unde găsești continuarea. Fișa 28: trimiterile.'},
+
+{n:28,t:'Trimiterile pe altă pagină',g:'Nume în loc de fire',
+ from:'<b>De unde venim.</b> Etichetele leagă puncte de pe aceeași pagină. Schemele mari se întind pe mai multe pagini; atunci eticheta are și o adresă: pagina și zona unde continuă conductorul.',
+ st:{pg:1},
+ ctl:[{k:'pg',l:'Pagina afișată',o:[[1,'pagina 1'],[2,'pagina 2']]}],
+ calc(s){return {};},
+ draw(s,r){const X0=40,Y0=40,cw=130,rh=80;let g=`<rect x="${X0}" y="${Y0}" width="520" height="240" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;for(let i=0;i<4;i++)g+=tx(X0+cw*i+cw/2,Y0-8,String(i+1),'middle','ref')+(i?`<path class="gl" d="M${X0+cw*i} ${Y0}V${Y0+240}" style="stroke:var(--rule)"/>`:'');['A','B','C'].forEach((l,i)=>{g+=tx(X0-12,Y0+rh*i+rh/2+4,l,'middle','ref')+(i?`<path class="gl" d="M${X0} ${Y0+rh*i}H${X0+520}" style="stroke:var(--rule)"/>`:'');});
+ const hz=(c,rw)=>`<rect x="${X0+cw*(c-1)}" y="${Y0+rh*rw}" width="${cw}" height="${rh}" fill="var(--car)" opacity=".1"/>`;
+ const p1=hz(4,1)+`<rect class="s" x="60" y="140" width="40" height="44"/>`+tx(80,132,'J1','middle','ref')+tx(70,156,'1','start','sm')+tx(70,178,'2','start','sm')+wr('M100 152H190')+cp('dio',190,152,250,152,{l:'D1',v:'1N4007',up:16,dn:26})+wr('M250 152H500')+dots([330,152])+cp('ecap',330,152,330,240,{l:'C1',v:'470 µF'})+wr('M100 174H120V250H330V240')+gnd(220,250)+nl(500,152,'+28V')+tx(500,184,'→ 2/B1','start','ref');
+ const p2=hz(1,1)+nl(130,152,'+28V','l')+tx(56,184,'← 1/B4','start','ref')+wr('M130 152H200')+cp('sw',200,152,280,152,{l:'S1',v:'',up:22})+wr('M280 152H380')+`<circle class="s" cx="400" cy="172" r="22"/>`+tx(400,177,'M','middle','ref')+tx(430,140,'M1','start','ref')+wr('M380 152H400V150M400 194V250')+gnd(400,250);
+ return g+(s.pg===1?p1:p2)+`<rect x="580" y="200" width="160" height="80" class="s"/>`+tx(588,220,'ATA 28-21-00','start','ref')+tx(588,240,'pompă de combustibil','start','sm')+tx(588,262,'pagina '+s.pg+' din 2','start','sm')+tx(580,60,s.pg===1?'Eticheta „+28V” la marginea':'Aici continuă conductorul:','start','sm')+tx(580,78,s.pg===1?'nu e capăt de fir.':'zona B1 a paginii 2.','start','sm')+tx(580,100,s.pg===1?'Citești 2/B1 și mergi acolo.':'1/B4 te întoarce înapoi.','start','sm');},
+ out(s,r){return `<table><tr><th>Scris lângă etichetă</th><th>Cum citești</th></tr><tr><td>2/B1</td><td>pagina 2, rândul B, coloana 1</td></tr><tr><td>2.3</td><td>pagina 2, coloana 3 (fără rânduri)</td></tr><tr><td>doar numele</td><td>cauți același nume pe toate paginile</td></tr></table><p class="small">Masa nu are nevoie de trimitere: simbolul ei e același pe toate paginile.</p>`;},
+ why:'<p>Foile de schemă au margini cu coordonate, ca o hartă: cifre pe coloane, litere pe rânduri. O etichetă de trimitere spune pagina și zona unde se află perechea ei. Perechea are la rândul ei o trimitere înapoi, deci poți urmări conductorul în ambele sensuri.</p><p>Fără trimiteri, ar trebui să cauți numele pe zeci de pagini. Cu ele, saltul durează câteva secunde.</p>',
+ meas:'<ul><li>Fără tensiune: între eticheta de pe pagina 1 și perechea ei de pe pagina 2, ≈ 0 Ω, dacă le poți atinge fizic pe același conductor.</li><li>Pe aeronavă, cele două capete sunt adesea în echipamente sau compartimente diferite: măsori la pinii conectoarelor indicați în schemă.</li></ul>',
+ av:'Manualele aeronavelor sunt organizate pe capitole ATA (aici 28 = combustibil). O schemă de sistem are mai multe foi, iar trimiterile duc spre alte foi sau spre alte capitole: de exemplu de la pompa de combustibil (28) la bara de alimentare (24).',
+ strip:[['refp','trimitere'],['nlr','etichetă']],
+ next:'<b>Mai departe.</b> Uneori nu un fir, ci opt sau șaisprezece fire paralele merg împreună. Desenatorul le strânge într-o singură linie groasă: magistrala. Fișa 29.'},
+
+{n:29,t:'Magistrala D0–D7',g:'Nume în loc de fire',
+ from:'<b>De unde venim.</b> Eticheta leagă un nod. Când opt noduri merg în paralel între două integrate, desenatorul le strânge într-o linie groasă, magistrala. Firele rămân separate; legătura se face după nume.',
+ st:{v:165,b:3},
+ ctl:[{k:'v',l:'Octetul transmis',min:0,max:255,st:1,f:v=>v+' = 0x'+v.toString(16).toUpperCase().padStart(2,'0')},{k:'b',l:'Urmărește firul',min:0,max:7,st:1,f:v=>'D'+v}],
+ calc(s){return {bits:Array.from({length:8},(_,i)=>(s.v>>i)&1)};},
+ draw(s,r){let g=box(40,40,100,250,'U1','microcontroler')+box(600,40,100,250,'U2','afișaj')+`<path class="bus" d="M220 50V290H520V50"/>`+tx(370,282,'D[0..7]','middle','ref');for(let i=0;i<8;i++){const y=60+i*28,on=r.bits[i],sel=s.b===i,c=sel?'hl':on?'':'dim';g+=`<path class="w ${c}" d="M140 ${y}H205L220 ${y+12}M520 ${y+12}L535 ${y}H600"/>`+tx(150,y-4,'D'+i,'start','sm')+tx(590,y-4,'D'+i,'end','sm')+tx(180,y-4,on?'1':'0','middle',on?'ref':'sm')+tx(560,y-4,on?'1':'0','middle',on?'ref':'sm');}
+ g+=tx(370,120,'mănunchi de 8 fire separate','middle','sm')+tx(370,140,'desenate ca unul singur','middle','sm');return g;},
+ out(s,r){return `<div class="f">${s.v} = ${r.bits.slice().reverse().join('')}<sub>2</sub> = 0x${s.v.toString(16).toUpperCase().padStart(2,'0')}</div><div class="f">D${s.b} = ${r.bits[s.b]} ⇒ pe firul D${s.b}: <b>${r.bits[s.b]?'≈ 3,3 V':'≈ 0 V'}</b> (logică de 3,3 V)</div><p class="small">D0 e bitul cel mai puțin semnificativ, D7 cel mai semnificativ.</p>`;},
+ why:'<p>Magistrala de date transmite un octet deodată: fiecare bit pe firul lui. D0 de la U1 ajunge la D0 de la U2, D5 la D5. Linia groasă nu e un conductor lat; e o prescurtare grafică. Numele magistralei, D[0..7], spune ce fire conține.</p><p>Pe placă sunt opt trasee distincte. Un scurtcircuit între două dintre ele face ca biții respectivi să fie mereu egali, iar datele se corup într-un mod care pare aleator.</p>',
+ meas:'<ul><li>Cu multimetrul vezi doar starea statică a unui fir: ≈ 0 V sau ≈ 3,3 V.</li><li>Datele care se schimbă se văd cu osciloscopul sau cu analizorul logic.</li><li>Fără tensiune: între două fire vecine ale magistralei, „OL”; o valoare mică înseamnă punte de cositor.</li></ul>',
+ av:'Magistralele paralele există în interiorul echipamentelor. Între echipamentele de bord datele circulă pe magistrale seriale standardizate: ARINC 429 în aviația civilă, MIL-STD-1553 în aviația militară. Pe schemele de cablaj ele apar ca perechi torsadate și ecranate, cu nume ca „ARINC 429 TX A/B”.',
+ strip:[['busd','magistrală'],['busn','D[0..7]']],
+ next:'<b>Mai departe.</b> Magistrala leagă integrate de pe aceeași placă. Ca semnalul să iasă din placă, spre alt echipament, trece printr-un conector. Fișa 30.'},
+
+{n:30,t:'Conectorii J și P și pinii lor',g:'Ieșirea din placă',
+ from:'<b>De unde venim.</b> Tot ce am urmărit până acum era pe aceeași placă. Prin conector, schema iese din echipament spre cablaj. Fiecare pin are un nume, iar pe aeronavă pinii sunt de regulă notați cu litere.',
+ st:{p:'A'},
+ ctl:[{k:'p',l:'Pinul conectorului J1',o:[['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]}],
+ calc(s){return {};},
+ draw(s,r){const P={A:['+28 V intrare','≈ 28 V față de B',60],B:['masă de putere','0 V; ≈ 0 Ω spre structură',100],C:['semnal senzor','0–5 V, după poziție',140],D:['masă de semnal','0 V; separat de B în echipament',180],E:['ecranul cablului','legat la carcasă (șasiu)',220],F:['neconectat (rezervă)','nimic',260]};const h=k=>s.p===k?'hl':'';
+ let g=`<rect class="s" x="40" y="40" width="50" height="240"/>`+tx(65,32,'J1','middle','ref');Object.entries(P).forEach(([k,v])=>{g+=tx(54,v[2]+4,k,'start','ref')+`<circle class="dt" cx="90" cy="${v[2]}" r="3.5"/>`;});
+ g+=wr('M90 60H140',h('A'))+cp('dio',140,60,200,60,{l:'D1',v:'',up:14})+wr('M200 60H300',h('A'))+cp('ecap',250,60,250,100,{l:'',v:''})+wr('M250 100V100')+tx(270,94,'C1','start','sm')+tx(306,64,'spre sursa internă','start','sm')+wr('M90 100H250',h('B'))+dots([250,60],[250,100])+wr('M90 140H200',h('C'))+cp('res',200,140,280,140,{l:'R1',v:'10 kΩ',up:16,dn:26})+tx(306,144,'spre ADC (cu filtru)','start','sm')+wr('M280 140H300',h('C'))+wr('M90 180H150',h('D'))+sgnd(150,180)+wr('M90 220H150',h('E'))+chas(150,220)+`<path class="w" d="M90 260h20"/>`+xg(116,260)+tx(130,264,'NC','start','sm');
+ const pos={A:[0,-50],B:[47,-15],C:[29,40],D:[-29,40],E:[-47,-15],F:[0,0]},cx=600,cy=150;g+=`<circle class="s" cx="${cx}" cy="${cy}" r="82"/><rect class="fl" x="${cx-8}" y="${cy-88}" width="16" height="12"/>`+tx(cx,cy-96,'cheie de polarizare','middle','sm');Object.entries(pos).forEach(([k,q])=>{g+=`<circle cx="${cx+q[0]}" cy="${cy+q[1]}" r="13" fill="${s.p===k?'var(--car)':'var(--bg)'}" stroke="var(--ink)" stroke-width="2"/>`+`<text x="${cx+q[0]}" y="${cy+q[1]+5}" text-anchor="middle" style="font-weight:600;fill:${s.p===k?'#fff':'var(--ink)'};stroke:none">${k}</text>`;});g+=tx(cx,cy+108,'fața conectorului J1, dinspre cablaj','middle','sm');return g;},
+ out(s,r){const P={A:['+28 V intrare','≈ 28 V față de pinul B','Prin D1 (protecție la polaritate inversă) spre sursa internă.'],B:['masă de putere','0 V; fără tensiune ≈ 0 Ω spre structură','Drumul de întoarcere al curentului de alimentare.'],C:['semnal de la senzor','0–5 V, după mărimea măsurată','Intră prin R1 spre convertor.'],D:['masă de semnal','0 V; separată de B în interiorul echipamentului','Referința curată pentru semnalul de pe C.'],E:['ecranul cablului','legat la carcasa conectorului (șasiu)','Scurge perturbațiile captate de ecran.'],F:['neconectat (rezervă)','—','Pin liber, notat NC; nu se măsoară nimic.']}[s.p];return `<table><tr><th>Pinul ${s.p}</th><td><b>${P[0]}</b></td></tr><tr><th>Ce măsori</th><td>${P[1]}</td></tr><tr><th>Rol</th><td>${P[2]}</td></tr></table>`;},
+ why:'<p>Pe schemă conectorul e un dreptunghi cu terminale numerotate sau literate. Desenul nu respectă poziția fizică a pinilor: pinul A poate fi desenat sus, deși pe conector e în altă parte. Te uiți la nume, nu la poziție.</p><p>Partea fixă a conectorului se notează J (jack), partea mobilă P (plug). O legătură completă apare deci ca perechea P1/J1. Masa de putere, masa de semnal și ecranul sunt pe pini separați, ca perturbațiile să nu treacă dintr-un circuit în altul.</p>',
+ meas:'<ul><li>Măsori pe spatele conectorului, cu vârfuri de sondă adecvate, fără să forțezi contactele.</li><li>Între pinii A și B: ≈ 28 V sub tensiune.</li><li>Pinii fiecărui conector sunt identificați pe fața lui, cu litere mici imprimate lângă alveole.</li></ul>',
+ av:'Conectorii circulari de aeronavă (de exemplu seria MIL-DTL-38999) au pinii notați cu litere și au chei de polarizare, ca fișa să nu poată fi introdusă rotită. În manualul de cablaj fiecare conector are un cod de identificare și o tabelă cu semnalul de pe fiecare pin.',
+ strip:[['conn','conector J'],['circ','conector circular']],
+ next:'<b>Mai departe.</b> Știm să urmărim conductoarele. Acum privim cum sunt legate componentele între ele: una după alta, în serie. Fișa 31.'},
+
+{n:31,t:'Legarea în serie',g:'Serie, paralel, divizor',
+ from:'<b>De unde venim.</b> Am urmărit conductoarele și nodurile. Acum privim felul în care componentele sunt legate. Primul caz: pe un singur drum, una după alta.',
+ st:{r2:3.3,op:'nu'},
+ ctl:[{k:'r2',l:'R2',min:1,max:10,st:0.1,f:v=>nf(v,1)+' kΩ'},{k:'op',l:'Starea lui R2',o:[['nu','bună'],['da','întreruptă']]}],
+ calc(s){const R=1+s.r2+4.7,o=s.op==='da',I=o?0:9/R;return {R,I,u1:I*1,u2:o?9:I*s.r2,u3:I*4.7};},
+ draw(s,r){const on=r.I>0;const tot=9,X=470,W=270;const seg=[[r.u1,'R1','var(--ink)'],[r.u2,'R2','var(--car)'],[r.u3,'R3','var(--pru)']];let bx=X,b='';seg.forEach(q=>{const w=q[0]/tot*W;if(w>0.5){b+=`<rect x="${bx}" y="190" width="${w}" height="30" fill="${q[2]}" opacity=".8"/>`+(w>34?`<text x="${bx+w/2}" y="210" text-anchor="middle" style="fill:#fff;stroke:none;font-weight:600">${q[1]}</text>`:'');}bx+=w;});
+ return cp('vs',60,230,60,110,{l:'V1',v:'9 V',side:'l'})+wr('M60 110V60H100',on)+cp('res',100,60,200,60,{l:'R1',v:'1 kΩ',on})+(s.op==='da'?wr('M200 60H240')+`<rect class="s" x="240" y="52" width="40" height="16"/>`+xg(260,60)+wr('M280 60H320')+tx(260,40,'R2','middle','ref'):cp('res',200,60,320,60,{l:'R2',v:nf(s.r2,1)+' kΩ',on}))+wr('M320 60H380V100',on)+cp('res',380,100,380,200,{l:'R3',v:'4,7 kΩ',on})+wr('M380 200V260H60V230',on)+gnd(220,260)+pill(100,110,nf(r.u1,2)+' V')+pill(220,110,nf(r.u2,2)+' V',s.op==='da'?'r':'')+pill(400,226,nf(r.u3,2)+' V')+pill(180,212,'I = '+nf(r.I,3)+' mA','r')
+ +tx(X,180,'Cum se împart cei 9 V','start','sm')+`<rect x="${X}" y="190" width="${W}" height="30" fill="none" stroke="var(--ink)"/>`+b+tx(X,240,'0 V','start','sm')+tx(X+W,240,'9 V','end','sm');},
+ out(s,r){return s.op==='da'?`<div class="warn">R2 întrerupt: curentul se oprește peste tot. Pe R1 și R3 nu mai cade nimic (U = I·R = 0), deci <b>toată tensiunea sursei, 9 V, apare pe piesa întreruptă</b>.</div>`:`<div class="f">R<sub>e</sub> = R1 + R2 + R3 = 1 + ${nf(s.r2,1)} + 4,7 = <b>${nf(r.R,1)} kΩ</b></div><div class="f">I = 9 V / ${nf(r.R,1)} kΩ = <b>${nf(r.I,3)} mA</b>, același prin toate</div><div class="f">U<sub>1</sub> + U<sub>2</sub> + U<sub>3</sub> = ${nf(r.u1,2)} + ${nf(r.u2,2)} + ${nf(r.u3,2)} = <b>9 V</b></div>`;},
+ why:'<p>Între două componente în serie nu există niciun alt drum, deci tot curentul care trece prin prima trece și prin următoarele. Tensiunea sursei se împarte proporțional cu rezistențele: componenta mai mare primește mai mult.</p><p>Regula utilă la depanare: dacă într-un circuit serie o componentă se întrerupe, curentul devine zero, căderile pe celelalte dispar și toată tensiunea sursei apare pe componenta întreruptă. Voltmetrul îți arată astfel direct locul întreruperii.</p>',
+ meas:'<ul><li>Curentul: ampermetru în serie, oriunde pe buclă; aceeași valoare.</li><li>Tensiunea pe fiecare componentă: voltmetru în paralel cu ea.</li><li>La întrerupere: tensiunea sursei pe componenta întreruptă, 0 V pe celelalte.</li></ul>',
+ av:'Un contact oxidat de releu, un pin de conector slăbit sau o priză de masă corodată sunt rezistențe în serie cu consumatorul. Metoda căderilor de tensiune (voltage drop test): cu sarcina pornită, măsori tensiunea pe fiecare element al traseului; elementul cu cădere anormală e defectul.',
+ strip:[['ser','serie']],
+ next:'<b>Mai departe.</b> În serie, curentul e comun. În cazul opus, tensiunea e comună: componentele legate în paralel. Fișa 32.'},
+
+{n:32,t:'Legarea în paralel',g:'Serie, paralel, divizor',
+ from:'<b>De unde venim.</b> În serie, un singur drum. În paralel, mai multe drumuri între aceleași două noduri: fiecare componentă primește aceeași tensiune, iar curenții se adună.',
+ st:{a:'da',b:'da',c:'on'},
+ ctl:[{k:'a',l:'Lumini de navigație (0,36 A)',o:[['da','pornite'],['nu','oprite']]},{k:'b',l:'Radio (2 A)',o:[['da','pornit'],['nu','oprit']]},{k:'c',l:'Pompă (5 A)',o:[['off','oprită'],['on','pornită'],['cal','rotor blocat: 12 A']]}],
+ calc(s){const ia=s.a==='da'?0.36:0,ib=s.b==='da'?2:0,ic={off:0,on:5,cal:12}[s.c];const tot=ia+ib+ic,trip=tot>10;return {ia,ib,ic,tot,trip};},
+ draw(s,r){const k=r.trip;const br=(x,i,l,v,on)=>wr(`M${x} 70V100`,on&&!k)+cp('res',x,100,x,190,{l,v,on:on&&!k})+wr(`M${x} 190V230`,on&&!k)+gnd(x,230)+pill(x+14,250,nf(k?0:i,2)+' A',on&&!k?'r':'k');return pill(20,46,'DC BUS 28 V','r')+wr('M120 40H160')+cp('fus',160,40,240,40,{l:'CB1',v:'10 A',blown:k,up:16,dn:28})+`<path class="bus" d="M240 40V70H640V70" style="stroke-width:6"/>`+br(320,r.ia,'NAV','78 Ω',r.ia>0)+br(460,r.ib,'RADIO','14 Ω',r.ib>0)+br(600,r.ic,'POMPĂ',s.c==='cal'?'2,3 Ω':'5,6 Ω',r.ic>0)+pill(20,110,'I total = '+nf(k?0:r.tot,2)+' A',k?'k':'r')+(k?pill(20,140,'CB1 declanșat','r'):'');},
+ out(s,r){return r.trip?`<div class="warn">I = 0,36 + 2 + 12 = ${nf(r.tot,2)} A &gt; 10 A: disjunctorul CB1 declanșează și toți consumatorii de pe acest circuit rămân nealimentați.</div>`:`<div class="f">I<sub>total</sub> = ${nf(r.ia,2)} + ${nf(r.ib,2)} + ${nf(r.ic,2)} = <b>${nf(r.tot,2)} A</b> &lt; 10 A</div><div class="f">Fiecare consumator are la borne aceeași tensiune: <b>28 V</b>. Oprirea unuia nu îi schimbă pe ceilalți.</div><div class="f">R<sub>e</sub> = 28 V / ${nf(r.tot,2)} A = <b>${r.tot?nf(28/r.tot,2)+' Ω':'∞'}</b>, mai mică decât oricare ramură</div>`;},
+ why:'<p>Componentele în paralel au bornele pe aceleași două noduri, deci au aceeași tensiune. Fiecare ramură ia curentul ei, U/R; curenții se adună în nodul comun și trec prin elementele din serie cu tot grupul, aici disjunctorul.</p><p>Rezistența echivalentă a unui grup paralel e mai mică decât cea mai mică ramură. Cu cât adaugi consumatori, cu atât crește curentul total cerut de la bară.</p>',
+ meas:'<ul><li>Tensiunea: aceeași pe toate ramurile, 28 V.</li><li>Curentul fiecărei ramuri: cleștele ampermetric (fără desfacerea circuitului) sau ampermetru în serie cu ramura.</li><li>Curentul total: înaintea punctului de ramificare.</li></ul>',
+ av:'Bara de distribuție este exemplul de paralel: toți consumatorii de pe ea primesc aceeași tensiune. Bilanțul electric al aeronavei (electrical load analysis) adună curenții consumatorilor pentru fiecare fază de zbor și verifică că generatoarele și disjunctoarele nu sunt depășite.',
+ strip:[['par','paralel']],
+ next:'<b>Mai departe.</b> Combinând serie și paralel ajungem la divizorul de tensiune. Pe schemele reale el nu e desenat mereu frumos, unul sub altul: trebuie găsit urmărind nodul. Fișa 33.'},
+
+{n:33,t:'Divizorul de tensiune urmărit pe traseu',g:'Serie, paralel, divizor',
+ from:'<b>De unde venim.</b> Divizorul e un caz de serie: două rezistoare, un nod la mijloc. Pe schemele reale cele două rezistoare pot fi desenate departe; le recunoști după nodul comun.',
+ st:{buf:'da'},
+ ctl:[{k:'buf',l:'Între divizor și sarcină',o:[['da','repetor U1A'],['nu','sarcină direct pe nod']]}],
+ calc(s){const b=s.buf==='da';const va=b?4.8:12*5/(15+5);return {va,b};},
+ draw(s,r){return pwr(120,50,'+12 V')+cp('res',120,50,120,130,{l:'R1',v:'15 kΩ',side:'l'})+wr('M120 130H300')+dots([120,130])+tx(108,126,'A','end','ref')+wr('M120 130V150H60V200')+cp('res',60,200,60,270,{l:'R2',v:'10 kΩ',side:'l'})+gnd(60,270)+cp('cap',180,150,180,240,{l:'C1',v:'100 nF'})+wr('M120 150H180')+dots([120,150])+gnd(180,240)
+ +(r.b?wr('M300 130H330')+oa(354,150)+wr('M330 170H320V210H470V150')+wr('M450 150H530')+dots([470,150])+tx(354,98,'U1A LM358','start','sm'):wr('M300 130H530'))+cp('res',530,150,530,240,{l:'R<tspan dy="3" font-size="10">s</tspan>',v:'10 kΩ sarcină'})+wr(r.b?'M530 150V150':'M530 130V150')+gnd(530,240)+pill(220,100,'U<tspan dy="3" font-size="10">A</tspan><tspan dy="-3"> = '+nf(r.va,2)+' V</tspan>',r.b?'':'r')+pill(560,120,'U sarcină = '+nf(r.va,2)+' V');},
+ out(s,r){return r.b?`<div class="f">U<sub>A</sub> = 12 · R2/(R1 + R2) = 12 · 10/25 = <b>4,8 V</b></div><p>Repetorul (câștig 1) are intrarea practic fără consum: divizorul nu e încărcat, iar sarcina primește tot 4,8 V.</p>`:`<div class="f">R2 ∥ R<sub>s</sub> = 10 ∥ 10 = 5 kΩ</div><div class="f">U<sub>A</sub> = 12 · 5/(15 + 5) = <b>3 V</b> în loc de 4,8 V</div><div class="warn">Sarcina legată direct încarcă divizorul și îi schimbă raportul. De aceea o tensiune de referință luată dintr-un divizor se trece printr-un repetor.</div>`;},
+ why:'<p>Divizorul se recunoaște după nod: un rezistor spre plus, unul spre masă, ambele legate în același punct. Ce mai e legat la acel nod (C1, intrarea unui amplificator, o sarcină) face parte din calcul. C1 doar filtrează, nu consumă curent continuu. O sarcină rezistivă însă se pune în paralel cu R2 și coboară tensiunea.</p><p>Repetorul cu amplificator operațional are rezistență de intrare foarte mare și rezistență de ieșire foarte mică: copiază tensiunea fără să o încarce.</p>',
+ meas:'<ul><li>În nodul A: 4,8 V cu repetor; dacă găsești mai puțin, ceva încarcă nodul.</li><li>Pentru a verifica divizorul singur: deconectezi sarcina și măsori din nou.</li><li>Voltmetrul însuși are rezistență internă (de regulă 10 MΩ); pe divizoare cu rezistențe foarte mari, și el încarcă nodul.</li></ul>',
+ av:'Tensiunile de referință ale circuitelor de măsură de bord (praguri de alarmă, referința convertoarelor) se obțin cu divizoare și repetoare. Încărcarea unui divizor de către un echipament adăugat pe aceeași linie e o cauză clasică de indicații deplasate după o modificare de cablaj.',
+ strip:[['ser','divizor = serie']],
+ next:'<b>Mai departe.</b> Am citit conexiuni locale. Acum urmărim drumuri întregi prin schemă: drumul semnalului, de la intrare la ieșire. Fișa 34.'},
+
+{n:34,t:'Drumul semnalului de la intrare la ieșire',g:'Drumuri prin schemă',
+ from:'<b>De unde venim.</b> Am citit noduri și grupări. Acum urmărim un drum întreg: semnalul care intră pe stânga, trece prin tranzistor și iese amplificat pe dreapta. Restul componentelor pregătesc punctul de funcționare.',
+ st:{a:10,c3:'da'},
+ ctl:[{k:'a',l:'Amplitudinea semnalului de intrare',min:0,max:60,st:1,f:v=>v+' mV'},{k:'c3',l:'C3 (pe emitor)',o:[['da','montat'],['nu','lipsă']]}],
+ calc(s){const G=s.c3==='da'?150:4.7;return {G,vo:G*s.a/1000};},
+ draw(s,r){const T=rng(0,2,200);const out=t=>Math.max(1.1,Math.min(9,4.6-r.G*s.a/1000*Math.sin(2*Math.PI*t)));return pwr(200,40,'+9 V')+pwr(330,40,'+9 V')+cp('res',200,40,200,140,{l:'R1',v:'47 kΩ',side:'l'})+cp('res',200,160,200,260,{l:'R2',v:'10 kΩ',side:'l'})+wr('M200 140V160')+gnd(200,260)+pill(10,156,'IN','k')+wr('M44 150H80','hl')+cp('cap',80,150,160,150,{l:'C1',v:'1 µF',up:18,dn:28})+wr('M160 150H288','hl')+dots([200,150])+npn(310,150)+cp('res',330,40,330,110,{l:'R3',v:'4,7 kΩ'})+wr('M330 110V110')+dots([330,110])+wr('M330 110H380','hl')+cp('cap',380,110,450,110,{l:'C2',v:'1 µF',up:18,dn:28})+wr('M450 110H470','hl')+pill(472,116,'OUT')+wr('M330 190V200')+cp('res',330,200,330,260,{l:'R4',v:'1 kΩ',side:'l'})+gnd(330,260)+(s.c3==='da'?wr('M330 200H390')+cp('ecap',390,200,390,260,{l:'C3',v:'47 µF'})+gnd(390,260)+dots([330,200]):'')
+ +plot(560,40,180,200,{x:[0,2],y:[0,9],xt:[0,1,2],yt:[0,3,6,9],xl:'timp [ms]',yl:'U colector [V]',ser:[{c:'p3',p:T.map(t=>[t,4.6])},{c:'p1',p:T.map(t=>[t,out(t)])}],leg:[['p3','repaus 4,6 V'],['p1','cu semnal']]});},
+ out(s,r){const clip=r.vo>3.4;return `<div class="f">Polarizare: U<sub>B</sub> = 9·10/57 = 1,58 V; I<sub>E</sub> = (1,58 − 0,65)/1 kΩ = 0,93 mA; U<sub>C</sub> = 9 − 4,7·0,93 = <b>4,6 V</b></div><div class="f">|G| ≈ ${s.c3==='da'?'R3/r<sub>e</sub> = 4,7 kΩ / 28 Ω ≈ 150 (limitat practic)':'R3/R4 = 4,7'} ⇒ amplitudinea la ieșire ≈ ${r.G}·${s.a} mV = <b>${nf(r.vo,2)} V</b>, inversată</div>${clip?'<div class="warn">Semnalul depășește marja colectorului și e tăiat: tranzistorul ajunge în saturație și în blocare.</div>':''}`;},
+ why:'<p>Drumul semnalului (marcat cu roșu): intrare → C1 → baza lui Q1 → colector → C2 → ieșire. Condensatoarele de cuplaj lasă să treacă variațiile și opresc tensiunea continuă, ca polarizarea etajului să nu depindă de ce e legat la intrare și la ieșire.</p><p>R1 și R2 fixează baza la ≈ 1,6 V, astfel încât tranzistorul să conducă puțin și în repaus, cu colectorul la mijlocul alimentării. C3 scurtcircuitează R4 pentru semnal și mărește mult amplificarea.</p>',
+ meas:'<ul><li>În repaus, c.c.: baza ≈ 1,6 V, emitorul ≈ 0,9 V, colectorul ≈ 4,6 V. Acestea se verifică înaintea semnalului.</li><li>Semnalul: cu osciloscopul, punct cu punct, de la intrare spre ieșire. Primul punct unde dispare e defectul.</li></ul>',
+ av:'Lanțurile de semnal ale echipamentelor audio și radio de bord se depanează la fel: generator de semnal la intrare și osciloscop urmărind drumul. Manualul componentei dă formele de undă așteptate în punctele de test.',
+ strip:[['sig','drumul semnalului']],
+ next:'<b>Mai departe.</b> Pe lângă drumul semnalului există drumul energiei: de la sursă la fiecare pin de alimentare. Fișa 35 le pune față în față.'},
+
+{n:35,t:'Calea alimentării și calea semnalului',g:'Drumuri prin schemă',
+ from:'<b>De unde venim.</b> Am urmărit semnalul. Un integrat amplifică doar dacă e alimentat, deci la depanare urmărim întâi un alt drum: de la sursă la pinii de alimentare.',
+ st:{hl:'alim',f:'nu'},
+ ctl:[{k:'hl',l:'Evidențiază',o:[['alim','calea alimentării'],['sem','calea semnalului']]},{k:'f',l:'Defect',o:[['nu','fără'],['p6','pinul 6 fără alimentare'],['c2','C2 întrerupt']]}],
+ calc(s){return {out:s.f==='nu'};},
+ draw(s,r){const A=s.hl==='alim'?'hl':'',S=s.hl==='sem'?'hl2':'';return pwr(330,40,'+9 V')+wr('M330 40V96',A)+(s.f==='p6'?xg(330,70):'')+wr('M330 50H430V70',A)+cp('ecap',430,70,430,130,{l:'C3',v:'100 µF'})+gnd(430,130)+dots([330,50])+tx(336,90,'6','start','sm')+pill(10,126,'IN','k')+wr('M44 120H90',S)+cp('res',90,120,90,200,{l:'RV1',v:'10 kΩ',side:'l'})+gnd(90,200)+`<path class="w ${S}" d="M150 160H102"/><path class="fl" d="M98 160l10 -5v10z"/>`+wr('M150 160H200V140H286',S)+oa(310,160)+wr('M286 180H270V230')+gnd(270,230)+wr('M350 204V230',A)+gnd(350,230)+tx(356,222,'4','start','sm')+tx(300,124,'3','start','sm')+tx(300,196,'2','start','sm')+tx(320,100,'U1 LM386','end','sm')+wr('M406 160H440',S)+(s.f==='c2'?wr('M440 160H460')+`<rect class="s" x="460" y="146" width="4" height="28"/>`+xg(475,160)+wr('M490 160H520'):cp('ecap',440,160,520,160,{l:'C2',v:'220 µF',up:18,dn:28,on:S&&r.out}))+wr('M520 160H540',S)+`<rect class="s" x="540" y="148" width="12" height="24"/><path class="s" d="M552 148L570 134V186L552 172Z"/>`+wr('M546 172V230')+gnd(546,230)+tx(580,166,'LS1','start','ref')+pill(600,240,r.out?'sunet: da':'sunet: nu',r.out?'r':'k');},
+ out(s,r){return s.f==='p6'?'<div class="warn">Pinul 6 nu primește +9 V: integratul e nealimentat. Semnalul ajunge corect la pinul 3, dar la ieșire nu iese nimic. Dacă ai urmări doar semnalul, ai crede că U1 e defect.</div>':s.f==='c2'?'<div class="warn">C2 întrerupt: integratul e alimentat și amplifică, la pinul 5 semnalul e prezent, dar nu ajunge în difuzor. Defectul e localizat între pinul 5 și difuzor.</div>':`<p>Calea alimentării: +9 V → pinul 6, C3 lângă integrat, pinul 4 la masă. Calea semnalului: IN → RV1 → pinul 3 → pinul 5 → C2 → LS1.</p><div class="f">Câștig LM386 cu pinii 1–8 liberi: <b>20</b> (26 dB)</div>`;},
+ why:'<p>Pe aceeași schemă se suprapun două drumuri: energia, care vine de la sursă spre pinii de alimentare, și semnalul, care trece prin componentele active. Un integrat nealimentat nu are cum să amplifice, deci orice depanare începe cu calea alimentării: tensiunile pe pinii de alimentare, față de masă.</p><p>C3 stă lângă integrat ca rezervor local de energie: furnizează vârfurile de curent cerute la volum mare, pe care conductorul lung până la sursă nu le poate da instantaneu.</p>',
+ meas:'<ul><li>Întâi alimentarea: pinul 6 la 9 V, pinul 4 la 0 V.</li><li>Ieșirea în repaus, pinul 5: ≈ 4,5 V c.c. (jumătate din alimentare).</li><li>Apoi semnalul: pinul 3, apoi pinul 5, apoi după C2.</li></ul>',
+ av:'Regula „întâi alimentarea, apoi semnalul” e baza procedurilor de depanare din manualele de izolare a defectelor (fault isolation). Prima întrebare a oricărei proceduri: echipamentul primește tensiune la conectorul lui?',
+ strip:[['sig','semnal'],['pwrp','alimentare']],
+ next:'<b>Mai departe.</b> Ca să verifici rapid aceste drumuri, schema îți oferă puncte pregătite pentru sondă: punctele de test. Fișa 36.'},
+
+{n:36,t:'Punctele de test (TP)',g:'Drumuri prin schemă',
+ from:'<b>De unde venim.</b> Am urmărit alimentarea și semnalul. Proiectantul ne ajută cu puncte pregătite pentru sondă, notate TP, iar schema scrie adesea și valoarea care trebuie găsită acolo.',
+ st:{d:'ok'},
+ ctl:[{k:'d',l:'Simulează un defect',o:[['ok','normal'],['d1','D1 montată invers'],['c1','C1 în scurt'],['u1','U1 defect'],['c2','C2 în scurt']]}],
+ calc(s){const v={ok:[27.3,5],d1:[0,0],c1:[0,0],u1:[27.3,0],c2:[27.3,0]}[s.d];return {v};},
+ draw(s,r){const tp=(x,y,n,v,ref)=>`<path class="w thin" d="M${x} ${y}V${y-34}" style="stroke:var(--pru)"/>`+pill(x,y-34,n+' '+nf(v,1)+' V',v!==ref?'r':'','middle');return `<rect class="s" x="40" y="80" width="44" height="80"/>`+tx(62,72,'J1','middle','ref')+tx(52,104,'1','start','sm')+tx(52,148,'2','start','sm')+wr('M84 100H120')+(s.d==='d1'?cp('dio',180,100,120,100,{l:'D1',v:'',up:16}):cp('dio',120,100,180,100,{l:'D1',v:'',up:16}))+wr('M180 100H300')+dots([220,100])+cp('ecap',220,100,220,200,{l:'C1',v:'100 µF'})+(s.d==='c1'?wr('M200 150H240','hot'):'')+`<rect class="s" x="300" y="80" width="90" height="50"/>`+tx(345,110,'7805','middle','ref')+tx(345,72,'U1','middle','ref')+wr('M345 130V240M390 100H520')+dots([450,100])+cp('cap',450,100,450,200,{l:'C2',v:'100 nF'})+(s.d==='c2'?wr('M430 150H470','hot'):'')+pill(520,106,'+5 V')+wr('M84 144H100V240H450V200M220 200V240')+gnd(270,240)+tp(220,100,'TP1',r.v[0],27.3)+tp(450,100,'TP2',r.v[1],5)+`<path class="w thin" d="M140 240V270" style="stroke:var(--pru)"/>`+pill(140,284,'TP3 0 V','','middle')+tx(30,40,'Sonda neagră pe TP3. Măsori în ordinea traseului.','start','sm');},
+ out(s,r){const c={ok:'Toate valorile sunt cele de pe schemă.',d1:'TP1 = 0: defectul e înainte de TP1. Cauți la J1 și D1: dioda e montată invers și blochează.',c1:'TP1 = 0, deși J1 are tensiune: C1 în scurt trage nodul la masă. Sursa externă e suprasolicitată, disjunctorul poate declanșa.',u1:'TP1 bun, TP2 = 0: defectul e între TP1 și TP2, adică U1 sau ce e legat la ieșirea lui.',c2:'TP1 bun, TP2 = 0: U1 își limitează curentul pe un scurtcircuit la ieșire. Deconectezi pe rând consumatorii de 5 V ca să găsești scurtul.'}[s.d];return `<table><tr><th>Punct</th><th>Normal</th><th>Măsurat</th></tr><tr><td>TP1</td><td>27,3 V</td><td>${nf(r.v[0],1)} V</td></tr><tr><td>TP2</td><td>5,0 V</td><td>${nf(r.v[1],1)} V</td></tr><tr><td>TP3</td><td colspan="2">referința (sonda neagră)</td></tr></table><p>${c}</p>`;},
+ why:'<p>Punctele de test sunt alese de proiectant acolo unde o măsurătoare spune cel mai mult: după protecția de intrare, la ieșirea fiecărei surse, pe semnalele importante. Pe schemă au un simbol propriu și un nume (TP1, TP2), uneori cu valoarea nominală alături.</p><p>Metoda: măsori în ordinea traseului, de la intrare spre ieșire. Defectul se află între ultimul punct cu valoare corectă și primul punct cu valoare greșită.</p>',
+ meas:'<ul><li>TP3 e referința: sonda neagră rămâne acolo.</li><li>Compari fiecare valoare cu cea nominală, ținând cont de toleranță.</li><li>Pe placă, TP-urile sunt pini, bucle de sârmă sau pastile rotunde marcate.</li></ul>',
+ av:'Echipamentele de bord au teste încorporate (BIT, built-in test) care verifică singure o parte din aceste tensiuni și raportează defectul. La banc, manualul componentei dă tabela punctelor de test cu valorile și toleranțele lor. Pe aeronavă, punctele de măsură sunt de regulă pinii conectoarelor.',
+ strip:[['tp','punct de test']],
+ next:'<b>Mai departe.</b> Schema nu arată întotdeauna exact ce e pe placă: piese nemontate, punți de 0 Ω, jumperi, pini neconectați. Fișa 37.'},
+
+{n:37,t:'Jumperi, NC și piese nemontate (DNP)',g:'Ce nu arată desenul',
+ from:'<b>De unde venim.</b> Punctele de test ne spun ce ar trebui să găsim. Dar schema poate conține și lucruri care pe placă arată altfel: piese nemontate, punți de 0 Ω, jumperi care aleg o variantă.',
+ st:{jp:'12',r1:'dnp',pp:'o'},
+ ctl:[{k:'jp',l:'Jumperul JP1',o:[['12','1–2: +5 V'],['23','2–3: +3,3 V']]},{k:'r1',l:'R1 (pull-up)',o:[['dnp','DNP, nemontat'],['m','montat']]},{k:'pp',l:'Pinul de programare POZ',o:[['o','în gol'],['g','la masă']]}],
+ calc(s){const vcc=s.jp==='12'?5:3.3;return {vcc,sig:s.r1==='m'?vcc:null,poz:s.pp==='g'?'DREAPTA':'STÂNGA'};},
+ draw(s,r){const j=s.jp==='12';return pwr(60,60,'+5 V')+pwr(60,214,'+3,3 V','d')+`<rect class="s" x="110" y="80" width="40" height="120"/>`+tx(130,72,'JP1','middle','ref')+[100,140,180].map((y,i)=>`<circle class="s" cx="130" cy="${y}" r="6"/>`+tx(160,y+4,String(i+1),'start','sm')).join('')+`<rect x="120" y="${j?94:134}" width="20" height="52" rx="6" fill="var(--car)" opacity=".85"/>`+wr('M60 60V100H124M60 214V180H124')+wr('M136 140H220')+cp('res',220,140,300,140,{l:'R2',v:'0 Ω',up:16,dn:28})+wr('M300 140H340')+cp('cap',290,140,290,210,{l:'C1',v:'100 nF',side:'l'})+gnd(290,210)+dots([290,140])+`<rect class="s" x="340" y="110" width="110" height="120"/>`+tx(395,104,'U1 senzor','middle','ref')+tx(346,144,'VCC','start','sm')+tx(444,144,'OUT','end','sm')+tx(346,200,'GND','start','sm')+tx(444,200,'NC','end','sm')+wr('M340 196H330V240')+gnd(330,240)+`<path class="w" d="M450 196h16"/>`+xg(472,196)+wr('M450 140H560')+(s.r1==='m'?cp('res',520,60,520,140,{l:'R1',v:'10 kΩ'})+pwr(520,60,'VCC'):`<rect x="510" y="80" width="20" height="40" fill="none" stroke="var(--mut)" stroke-dasharray="4 3"/>`+tx(540,98,'R1','start','ref')+tx(540,114,'DNP','start','sm')+wr('M520 120V140','off'))+dots([520,140])+pill(562,146,r.sig===null?'SIG în gol':'SIG '+nf(r.sig,1)+' V',r.sig===null?'r':'')
+ +`<rect class="s" x="580" y="200" width="160" height="70"/>`+tx(660,220,'LRU, conectorul P1','middle','sm')+tx(590,244,'pin POZ','start','ref')+(s.pp==='g'?wr('M650 240H700V254')+gnd(700,254):`<path class="w" d="M650 240h20"/>`)+tx(660,290,'configurat: '+r.poz,'middle','ref');},
+ out(s,r){return `<div class="f">JP1 pe ${s.jp==='12'?'1–2':'2–3'} ⇒ VCC senzor = <b>${nf(r.vcc,1)} V</b></div><div class="f">R2 = 0 Ω: o punte, un simplu conductor care poate fi scos sau înlocuit</div>${r.sig===null?'<div class="warn">Ieșirea senzorului e cu drenă deschisă: fără R1, linia SIG rămâne în gol. R1 e marcat DNP: pe placă locul lui e gol, deși apare pe schemă.</div>':`<div class="f">Cu R1 montat, SIG stă la VCC = ${nf(r.vcc,1)} V când senzorul nu trage linia la masă</div>`}<div class="f">Pin de programare POZ ${s.pp==='g'?'la masă':'în gol'} ⇒ echipamentul se configurează pentru poziția <b>${r.poz}</b></div>`;},
+ why:'<p>Schema e scrisă pentru toate variantele unui produs. DNP (do not populate), NM sau NF arată o piesă prevăzută dar nemontată. Un rezistor de 0 Ω e un conductor demontabil, pus ca să poți schimba o legătură fără să tai trasee. Jumperul alege între variante, iar notarea „1–2” spune unde e puntea.</p><p>NC la pinul unui integrat înseamnă neconectat. Atenție: la relee și comutatoare, NC înseamnă normal închis. Același acronim, două sensuri; contextul decide.</p>',
+ meas:'<ul><li>Verifici pe placă poziția jumperului înainte de a măsura alimentarea senzorului.</li><li>Pe un loc DNP nu cauți piesa defectă: lipsește intenționat.</li><li>Pe o linie cu drenă deschisă fără rezistor de pull-up, voltmetrul arată o valoare instabilă.</li></ul>',
+ av:'Echipamentele de avionică folosesc pini de programare pe conectorul lor (program pins, pin strapping): aceeași cutie, montată în stânga sau în dreapta cabinei, află din cablajul aeronavei, prin pini legați la masă sau lăsați în gol, ce poziție ocupă și ce configurație să încarce.',
+ strip:[['jp','jumper'],['dnpx','DNP'],['ncx','pin NC']],
+ next:'<b>Mai departe.</b> Ce mai ascunde schema? Pinii de alimentare ai integratelor, care de multe ori nu apar pe simbol. Fișa 38.'},
+
+{n:38,t:'Pinii de alimentare ascunși ai integratelor',g:'Ce nu arată desenul',
+ from:'<b>De unde venim.</b> Schema poate omite piese nemontate. Poate omite și conexiuni care există: pinii de alimentare ai integratelor sunt adesea desenați separat sau deloc.',
+ st:{sh:'nu',p8:'ok',vin:0.3},
+ ctl:[{k:'sh',l:'Blocul de alimentare U1C',o:[['nu','ascuns'],['da','afișat']]},{k:'p8',l:'Pinul 8',o:[['ok','la +12 V'],['lip','fără alimentare']]},{k:'vin',l:'Tensiunea de intrare',min:0,max:1.2,st:0.01,f:v=>nf(v,2)+' V'}],
+ calc(s){const vo=s.p8==='ok'?Math.min(11*s.vin,10.5):0;return {vo};},
+ draw(s,r){const sh=s.sh==='da';return pill(10,126,'IN '+nf(s.vin,2)+' V','k')+wr('M90 120H176')+oa(200,140)+tx(200,90,'U1A LM358','start','sm')+tx(190,116,'3','end','sm')+tx(190,170,'2','end','sm')+wr('M296 140H330')+dots([330,140])+wr('M330 140V220H260')+cp('res',260,220,160,220,{l:'R2',v:'10 kΩ',up:18,dn:28})+wr('M160 220V160H176')+dots([160,220])+cp('res',160,220,160,280,{l:'R1',v:'1 kΩ',side:'l'})+gnd(160,280)+pill(336,146,'OUT '+nf(r.vo,2)+' V')
+ +(sh?`<rect class="s" x="520" y="80" width="80" height="120"/>`+tx(560,74,'U1C','middle','ref')+tx(530,110,'V+ 8','start','sm')+tx(530,186,'V− 4','start','sm')+wr('M560 80V50')+(s.p8==='ok'?pwr(560,50,'+12 V'):xg(560,64))+wr('M560 200V240')+gnd(560,240)+pwr(660,90,'+12 V')+cp('cap',660,90,660,180,{l:'C1',v:'100 nF'})+gnd(660,180):`<rect x="520" y="80" width="80" height="120" fill="none" stroke="var(--rule)" stroke-dasharray="6 5"/>`+tx(560,146,'alimentarea','middle','sm')+tx(560,164,'nu e desenată','middle','sm'));},
+ out(s,r){return s.p8==='ok'?`<div class="f">G = 1 + R2/R1 = 11 ⇒ U<sub>ieș</sub> = 11 · ${nf(s.vin,2)} = <b>${nf(r.vo,2)} V</b></div><p class="small">Între pinii 8 și 4 ai lui U1: 12 V.</p>`:'<div class="warn">Pinul 8 fără alimentare: U1A nu funcționează, ieșirea e 0 V. Pe simbolul triunghiular nu vezi nicio problemă, pentru că alimentarea nu e desenată acolo.</div>';},
+ why:'<p>Programele de proiectare permit desenarea alimentării unui integrat într-un bloc separat (aici U1C) sau ascunderea ei complet: conexiunea se face automat, după numele rețelei din biblioteca piesei. Simbolul triunghiular rămâne curat, dar pinii de alimentare există pe capsulă.</p><p>Dacă nu vezi alimentarea pe simbol, o cauți într-un bloc separat, într-o notă din colțul schemei sau în foaia de catalog a integratului.</p>',
+ meas:'<ul><li>Primul lucru la un integrat suspect: tensiunea între pinii lui de alimentare, direct pe capsulă.</li><li>LM358: pinul 8 (V+) și pinul 4 (V−/masă).</li><li>Decuplarea C1 lângă integrat: ≈ aceeași tensiune.</li></ul>',
+ av:'În manualele de componente, schemele plăcilor digitale omit aproape întotdeauna pinii de alimentare ai integratelor. Tabela de piese dă tipul integratului, iar foaia de catalog dă pinii. Tehnicianul de atelier lucrează cu ambele documente deschise.',
+ strip:[['oa','fără alimentare'],['pwrblk','bloc U1C']],
+ next:'<b>Mai departe.</b> U1A și U1C sunt părți ale aceleiași capsule. Un integrat poate conține mai multe circuite identice, desenate separat. Fișa 39.'},
+
+{n:39,t:'Mai multe părți într-o capsulă (U1A, U1B)',g:'Ce nu arată desenul',
+ from:'<b>De unde venim.</b> Am găsit blocul de alimentare U1C. Un LM358 conține două amplificatoare; pe schemă apar ca U1A și U1B, plus U1C, dar pe placă e un singur integrat cu 8 pini.',
+ st:{sel:'A',vin:1},
+ ctl:[{k:'sel',l:'Partea evidențiată',o:[['A','U1A'],['B','U1B'],['C','U1C']]},{k:'vin',l:'Intrarea',min:0,max:5,st:0.05,f:v=>nf(v,2)+' V'}],
+ calc(s){const a=s.vin,b=Math.min(2*a,10.5);return {a,b};},
+ draw(s,r){const P={A:[1,2,3],B:[5,6,7],C:[8,4]};const on=n=>P[s.sel].includes(n);let pk=`<rect class="s" x="540" y="90" width="180" height="100"/><path class="w" d="M540 128a12 12 0 0 1 0 24"/>`;[8,7,6,5].forEach((n,i)=>{const x=560+i*44;pk+=`<rect x="${x}" y="70" width="16" height="20" fill="${on(n)?'var(--car)':'var(--ink)'}"/>`+tx(x+8,62,String(n),'middle',on(n)?'ref':'sm');});[1,2,3,4].forEach((n,i)=>{const x=560+i*44;pk+=`<rect x="${x}" y="190" width="16" height="20" fill="${on(n)?'var(--car)':'var(--ink)'}"/>`+tx(x+8,226,String(n),'middle',on(n)?'ref':'sm');});pk+=tx(630,146,'LM358 · U1','middle','ref');
+ const hA=s.sel==='A'?'hl':'',hB=s.sel==='B'?'hl':'';return pill(10,96,'IN','k')+wr('M44 90H96',hA)+oa(120,110)+tx(120,62,'U1A','start','ref')+tx(110,86,'3','end','sm')+tx(110,140,'2','end','sm')+wr('M216 110H250V160H90V130H96',hA)+dots([250,110])+wr('M250 110H286',hB)+oa(310,130,{top:'+'})+tx(310,82,'U1B','start','ref')+tx(300,106,'5','end','sm')+tx(300,160,'6','end','sm')+tx(232,104,'1','middle','sm')+wr('M406 130H440',hB)+dots([440,130])+wr('M440 130V230H380')+cp('res',380,230,290,230,{l:'R2',v:'10 kΩ',up:18,dn:28})+wr('M290 230V150H286')+dots([290,230])+cp('res',290,230,290,290,{l:'R1',v:'10 kΩ',side:'l'})+gnd(290,290)+tx(446,124,'7','start','sm')+pill(446,160,'OUT '+nf(r.b,2)+' V')+pill(180,60,nf(r.a,2)+' V','')+pk;},
+ out(s,r){return `<table><tr><th>Partea</th><th>Pinii</th><th>Rol</th><th>Ieșire</th></tr><tr><td>U1A</td><td>3 (+), 2 (−), 1</td><td>repetor, G = 1</td><td>${nf(r.a,2)} V</td></tr><tr><td>U1B</td><td>5 (+), 6 (−), 7</td><td>G = 1 + 10/10 = 2</td><td>${nf(r.b,2)} V</td></tr><tr><td>U1C</td><td>8 (V+), 4 (V−)</td><td>alimentarea comună</td><td>—</td></tr></table>`;},
+ why:'<p>Litera de după referință (A, B, C) arată partea din capsulă. Toate părțile au aceeași referință numerică, U1, pentru că sunt același cip. Desenatorul le plasează unde îi convine în schemă, chiar pe pagini diferite.</p><p>Consecința la depanare: un integrat defect poate scoate din funcțiune circuite aparent independente, aflate în zone diferite ale schemei. Dacă două funcții fără legătură aparentă cad împreună, cauți o piesă comună.</p>',
+ meas:'<ul><li>Pe capsulă: pinii 1, 7 sunt ieșirile; 8 și 4 alimentarea.</li><li>Cu intrarea de 1 V: pinul 1 la 1 V, pinul 7 la 2 V.</li><li>Pinul 1 se găsește lângă crestătura sau punctul de pe capsulă.</li></ul>',
+ av:'Același principiu apare la nivelul aeronavei: o singură cutie, un singur conector sau o singură priză de masă pot deservi mai multe sisteme. Analiza defectelor cu cauză comună e o parte a certificării, tocmai ca o singură piesă să nu poată scoate din funcțiune funcții redundante.',
+ strip:[['oa','U1A'],['oa2','U1B'],['dip','capsula DIP-8']],
+ next:'<b>Mai departe.</b> Am adunat multe reguli. Ultima fișă a modulului e o metodă practică de a nu pierde niciun conductor: colorarea schemei tipărite. Fișa 40.'},
+
+{n:40,t:'Metoda markerului pe schema tipărită',g:'Metoda de lucru',
+ from:'<b>De unde venim.</b> Ai toate regulile de conexiune. Pe o schemă reală, cu zeci de noduri, ochiul se pierde. Metoda sigură: tipărești schema și colorezi fiecare rețea cu altă culoare, apoi bifezi ce ai măsurat.',
+ st:{r:'da',b:'nu',y:'nu',g:'nu'},
+ ctl:[{k:'r',l:'Roșu: +28 V',o:[['da','colorat'],['nu','necolorat']]},{k:'b',l:'Albastru: masa',o:[['da','colorat'],['nu','necolorat']]},{k:'y',l:'Galben: comanda',o:[['da','colorat'],['nu','necolorat']]},{k:'g',l:'Verde: puncte măsurate',o:[['da','bifate'],['nu','nebifate']]}],
+ calc(s){return {};},
+ draw(s,r){const R=s.r==='da'?'hl':'',Bc=s.b==='da'?'hl2':'',Y=s.y==='da'?'hl3':'';const ck=(x,y)=>s.g==='da'?`<circle cx="${x}" cy="${y}" r="11" fill="var(--grn)"/><path d="M${x-5} ${y}l3.5 4 6.5 -8" stroke="#fff" stroke-width="2.2" fill="none"/>`:'';return pill(20,46,'+28 V','r')+wr('M70 40H460',R)+wr('M200 40V70',R)+cp('coil',200,70,200,150,{l:'K1',v:'bobină'})+wr('M200 150V180',Y)+dots([200,40],[260,40],[200,180])+wr('M200 180H260',Y)+wr('M260 40V70',R)+cp('dio',260,150,260,70,{l:'D1',v:'1N4007'})+wr('M260 150V180',Y)+npn(180,220)+wr('M200 180V180',Y)+wr('M200 260V280',Bc)+gnd(200,280)+pill(20,226,'IN 5 V','k')+wr('M70 220H90',Y)+cp('res',90,220,158,220,{l:'R1',v:'1 kΩ',up:18,dn:28})+wr('M158 220H158',Y)+cp('sw',460,40,460,120,{l:'K1',v:'',closed:true,side:'l'})+wr('M460 40V40',R)+cp('lmp',460,120,460,210,{l:'LA1',v:'28 V'})+wr('M460 210V280',Bc)+gnd(460,280)+`<path class="mech" d="M218 110H440V80"/>`+ck(200,40)+ck(200,180)+ck(460,120)+ck(90,220)
+ +`<rect x="560" y="60" width="180" height="150" class="s"/>`+tx(572,84,'Legenda','start','ref')+[['var(--car)','+28 V'],['var(--pru)','masă'],['var(--amb)','comandă'],['var(--grn)','măsurat, bun']].map((q,i)=>`<rect x="572" y="${98+i*26}" width="26" height="8" fill="${q[0]}"/>`+tx(606,106+i*26,q[1],'start','sm')).join('');},
+ out(s,r){return `<p>Fiecare culoare e o rețea. Galbenul are două segmente: înainte de R1 și după R1 sunt <b>două noduri diferite</b>, pentru că între ele e o componentă.</p><p>Bifele verzi marchează punctele măsurate și găsite bune. Defectul se caută în zona rămasă nebifată.</p>`;},
+ why:'<p>Colorarea transformă o schemă densă într-o hartă: vezi dintr-o privire ce aparține alimentării, ce aparține masei și pe unde trece comanda. Te obligă să urmărești fiecare segment până la capăt, deci descoperi trimiterile și etichetele pe care altfel le-ai sări.</p><p>Bifele adaugă memorie procesului de depanare: știi ce ai verificat și nu repeți măsurători.</p>',
+ meas:'<ul><li>Pe fiecare culoare: aceeași tensiune în toate punctele ei, față de masă.</li><li>Bifezi doar ce ai măsurat efectiv, nu ce presupui.</li></ul>',
+ av:'Pe schemele de cablaj ale aeronavei, tehnicienii marchează frecvent pe o copie tipărită traseul circuitului depanat, de la disjunctor la consumator și înapoi la priza de masă, cu fiecare conector intermediar. Copia marcată se poate atașa la documentația lucrării.',
+ strip:[['mark','schemă colorată']],
+ next:'<b>Modulul 2 se încheie cu o pagină reală:</b> schema de cablaj a farurilor anticoliziune, citită cu toate regulile de până acum.'},
+
+{n:41,lab:'Av',t:'Aplicație: schema de cablaj a farurilor anticoliziune',g:'Schemă de aviație',h:360,
+ from:'<b>Sinteză.</b> O pagină în stilul unui manual de cablaj, cu toate elementele modulului: bara și disjunctorul, conductoare cu cod, conectori cu pini literați, îmbinare, prize de masă, trimitere pe altă pagină. Codurile sunt didactice; fiecare constructor își explică formatul în partea introductivă a manualului.',
+ st:{sw:'on',f:'nu'},
+ ctl:[{k:'sw',l:'Comutatorul ANTI COLL',o:[['off','OFF'],['on','ON']]},{k:'f',l:'Defect',o:[['nu','fără'],['cb','CB1 declanșat'],['pin','pinul J5-D retras'],['gs','priza de masă GS2 corodată']]}],
+ calc(s){const on=s.sw==='on'&&s.f!=='cb';const up=on&&s.f!=='pin';let iu=up?1:0,il=up?1:0,vgs2=0,vl=up?28:0;if(up&&s.f==='gs'){il=28/33;vgs2=il*5;vl=il*28;}
+  return {on,up,iu,il,vgs2,vl,m:{'CB1 ieșire':s.f==='cb'?0:28,'J5-C':s.f==='cb'?0:28,'J5-D':on?(s.f==='pin'?0:28):0,'P12-A':up?28:0,'P13-A':up?(s.f==='gs'?28:28):0,'GS2 față de structură':vgs2}};},
+ draw(s,r){const on=r.on,up=r.up;return `<rect x="10" y="10" width="740" height="340" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`
+ +pill(20,56,'DC BUS 2','r')+wr('M100 50H120',on)+cp('fus',120,50,190,50,{l:'CB1',v:'5 A',blown:s.f==='cb',up:16,dn:28})+tx(155,98,'ANTI COLL','middle','sm')+tx(155,112,'panou P6, D12','middle','sm')+wr('M190 50H270',on)+tx(230,42,'W0421-A20','middle','sm')
+ +`<rect class="s" x="270" y="30" width="34" height="90"/>`+tx(287,22,'J5','middle','ref')+tx(277,54,'C','start','sm')+tx(277,104,'D','start','sm')+wr('M304 50H340',on)+cp('sw',340,50,340,100,{l:'S4',v:'',closed:s.sw==='on',side:'r',off2:18})+tx(390,70,'ANTI COLL','start','sm')+tx(390,84,'panou superior','start','sm')+wr('M340 100H304',on&&s.f!=='pin')+(s.f==='pin'?xg(262,100):'')+wr('M270 100H230V170',up)+tx(222,140,'W0422-A20','end','sm')+wr('M230 170H520',up)+`<circle class="s" cx="300" cy="170" r="7"/>`+tx(316,192,'SP3','start','ref')+tx(410,162,'W0422-B20','middle','sm')+wr('M300 170V240H330',up)+tx(320,232,'W0422-C20','end','sm')
+ +`<rect class="s" x="520" y="150" width="30" height="50"/>`+tx(535,142,'P12','middle','ref')+tx(526,174,'A','start','sm')+tx(526,194,'B','start','sm')+wr('M550 170H580',up)+`<circle cx="610" cy="180" r="${up?26:0}" fill="var(--car)" opacity=".25" class="${up?'blink':''}" style="animation-duration:1s"/>`+cp('lmp',580,170,640,170,{l:'',v:''})+wr('M640 170H660V190H550',up)+tx(610,122,'far anticoliziune superior','middle','sm')+wr('M660 190V210')+gnd(660,210)+tx(676,218,'GS1','start','ref')
+ +`<rect class="s" x="330" y="230" width="30" height="50"/>`+tx(345,300,'P13','middle','ref')+tx(336,254,'A','start','sm')+tx(336,274,'B','start','sm')+wr('M360 250H400',up)+`<circle cx="430" cy="260" r="${up?26*r.il:0}" fill="var(--car)" opacity=".25" class="${up?'blink':''}" style="animation-duration:1s"/>`+cp('lmp',400,250,460,250,{l:'',v:''})+wr('M460 250H480V270H360',up)+tx(430,224,'far anticoliziune inferior','middle','sm')+wr('M480 270V290')+gnd(480,290)+tx(496,298,'GS2','start','ref')+(s.f==='gs'?`<circle cx="480" cy="300" r="16" fill="none" stroke="var(--car)" stroke-width="2" stroke-dasharray="3 3"/>`:'')
+ +tx(36,330,'Continuă: comanda stroboscoapelor, 33-42-00 pag. 2 / B3','start','sm')+`<rect class="s" x="560" y="270" width="180" height="70"/>`+tx(570,290,'ATA 33-41-00','start','ref')+tx(570,308,'lumini anticoliziune','start','sm')+tx(570,326,'schemă de cablaj, pag. 1/2','start','sm');},
+ out(s,r){const rows=Object.entries(r.m).map(([k,v])=>`<tr><td>${k}</td><td style="white-space:nowrap">${nf(v,1)} V</td></tr>`).join('');const msg={nu:r.on?'Ambele faruri funcționează. Curent total ≈ 2 A, sub 5 A.':'Comutatorul pe OFF: tensiune doar până la J5-C.',cb:'CB1 declanșat: nicio tensiune după disjunctor. Înainte de rearmare, cauți cauza supracurentului.',pin:'J5-C are 28 V, J5-D are 0 V cu S4 pe ON: contactul pinului D s-a retras din alveolă. Ambele faruri sunt stinse, pentru că SP3 e după J5.',gs:'Farul inferior luminează slab. Tensiunea măsurată pe priza GS2 față de structură, cu sarcina pornită: '+nf(r.vgs2,1)+' V, în loc de ≈ 0. Priza de masă are ≈ 5 Ω în loc de miliohmi.'}[s.f];return `<table><tr><th>Punct de măsură</th><th>Tensiune</th></tr>${rows}</table><p>${msg}</p><p class="small">Cod de fir: W0422-B20 = firul 0422, segmentul B, secțiune AWG 20.</p>`;},
+ why:'<p>Pagina se citește ca toate schemele din modul. Bara DC BUS 2 e o etichetă de rețea: sursa ei e pe altă pagină. Disjunctorul are o etichetă și o poziție pe panou (rândul D, coloana 12). Fiecare segment de conductor are un cod, iar codul se schimbă la fiecare conector sau îmbinare (A, B, C). SP3 e o îmbinare sertizată: pe schemă, un T. GS1 și GS2 sunt prize de masă pe structură. Trimiterea din colț duce spre altă foaie.</p><p>Măsurătorile urmează traseul: ieșirea disjunctorului, pinii conectorului panoului, pinii conectoarelor farurilor, apoi masa.</p>',
+ meas:'<ul><li>Cu comutatorul pe ON: 28 V la J5-C și J5-D, la P12-A și P13-A, față de structură.</li><li>Pe prizele de masă, cu sarcina pornită: ≈ 0 V față de structură. Orice tensiune măsurabilă indică rezistență de contact.</li><li>Fără tensiune: rezistența de metalizare a prizei, cu microohmmetrul.</li></ul>',
+ av:'Farurile anticoliziune (capitolul ATA 33, iluminare) sunt obligatorii și se pornesc înainte de pornirea motoarelor. Defectele lor tipice sunt exact cele din simulare: disjunctor declanșat, contact de conector deteriorat, priză de masă corodată (farul inferior e expus apei, fluidelor și sărurilor de pe pistă).',
+ strip:[['gstud','priză de masă GS'],['splice','îmbinare SP'],['conn','conector J/P'],['refp','trimitere']],
+ next:'<b>Modulul 3 · Blocurile funcționale.</b> Știm piesele și conexiunile. Pasul al treilea al citirii: grupăm componentele în blocuri care fac un singur lucru.'}
+];
+const MT={
+21:'<p><b>Identifici:</b> pe schema de cablaj, lângă fiecare conductor sunt scrise codul și secțiunea lui.</p><p><b>Mentenanță:</b> un conductor deteriorat se repară cu manșoane de îmbinare aprobate, după manualul de practici standard de cablaj, cu aceeași secțiune; nu se înnădește improvizat.</p>',
+22:'<p><b>Identifici:</b> nodurile întinse pe mai multe echipamente apar în manualul de cablaj cu același număr de bază al firului, pe segmente diferite.</p><p><b>Mentenanță:</b> la o tensiune greșită într-un nod, verifici toate componentele conectate la el, nu doar pe cea suspectă.</p>',
+23:'<p><b>Identifici:</b> convenția pentru încrucișări și legături e în legenda de la începutul manualului de cablaj.</p><p><b>Mentenanță:</b> înainte de a trage o concluzie dintr-o încrucișare greu lizibilă, verifici continuitatea cu ohmmetrul, fără tensiune.</p>',
+24:'<p><b>Identifici:</b> îmbinările din fascicul (splice) au cod și poziție în manualul de cablaj.</p><p><b>Mentenanță:</b> o îmbinare sertizată defectă se înlocuiește complet; se inspectează izolația manșonului și eventuala coroziune.</p>',
+25:'<p><b>Identifici:</b> numele de nod apare pe schema plăcii; în manualul de cablaj, rolul lui îl au codurile de fir.</p><p><b>Mentenanță:</b> o indicație de tensiune greșită pe afișaj se verifică întâi prin măsurarea directă a tensiunii barei, apoi pe lanțul de măsurare.</p>',
+26:'<p><b>Identifici:</b> prizele de masă au cod (de exemplu GS, GD) și poziție pe structură, în manualul de cablaj.</p><p><b>Mentenanță:</b> se curăță suprafața de contact până la metal, se montează papucul cu feroneria indicată și se măsoară rezistența de metalizare; la final se aplică protecția anticorozivă prescrisă.</p>',
+27:'<p><b>Identifici:</b> tensiunile interne ale unui echipament și punctele lor de test sunt date în CMM.</p><p><b>Mentenanță:</b> la banc, după punerea sub tensiune, prima verificare e tabela tensiunilor de alimentare interne.</p>',
+28:'<p><b>Identifici:</b> fiecare foaie are capitolul ATA, numărul foii și coordonatele de pe margini.</p><p><b>Mentenanță:</b> lucrezi doar cu revizia în vigoare a manualului; o foaie veche poate avea trimiteri și coduri de fir schimbate.</p>',
+29:'<p><b>Identifici:</b> magistralele seriale de bord apar ca perechi torsadate ecranate, cu numele magistralei și sensul (TX/RX).</p><p><b>Mentenanță:</b> pe ARINC 429 se verifică continuitatea perechii, izolația față de ecran și față de masă și conectarea ecranului; datele se citesc cu un analizor de magistrală.</p>',
+30:'<p><b>Identifici:</b> conectorii au cod în manualul de cablaj, iar pinii sunt marcați pe fața lor.</p><p><b>Mentenanță:</b> la măsurare nu introduci vârfuri de sondă în alveolele contactelor (le lărgești). Folosești adaptoare de test. Pinii retrași sau deformați se verifică vizual și cu scula de verificare a reținerii contactului.</p>',
+31:'<p><b>Identifici:</b> toate elementele în serie ale unui circuit: disjunctor, conectori, contacte de releu, consumator, masă.</p><p><b>Mentenanță:</b> metoda căderilor de tensiune cu sarcina pornită găsește rezistențele de contact pe care ohmmetrul, la curent mic, nu le vede.</p>',
+32:'<p><b>Identifici:</b> consumatorii de pe o bară sunt listați pe schema de distribuție.</p><p><b>Mentenanță:</b> un disjunctor care declanșează se investighează găsind consumatorul cu curent anormal, cu cleștele ampermetric, ramură cu ramură.</p>',
+33:'<p><b>Identifici:</b> tensiunile de referință și pragurile de alarmă apar pe schemele de placă din CMM.</p><p><b>Mentenanță:</b> o indicație deplasată după instalarea unui echipament nou pe aceeași linie poate fi un efect de încărcare.</p>',
+34:'<p><b>Identifici:</b> formele de undă așteptate sunt în CMM, la punctele de test.</p><p><b>Mentenanță:</b> verifici întâi polarizarea în c.c., apoi semnalul.</p>',
+35:'<p><b>Identifici:</b> procedurile de izolare a defectelor încep cu verificarea alimentării la conectorul echipamentului.</p><p><b>Mentenanță:</b> nu înlocuiești un LRU înainte să confirmi că primește alimentare și masă corecte.</p>',
+36:'<p><b>Identifici:</b> TP-urile de placă sunt în CMM; pe aeronavă, punctele de măsură sunt pinii conectoarelor.</p><p><b>Mentenanță:</b> testul încorporat (BIT) indică echipamentul suspect; măsurătorile la conector confirmă că defectul e în echipament și nu în cablaj.</p>',
+37:'<p><b>Identifici:</b> pinii de programare și starea lor (la masă sau în gol) sunt descriși în manualul de cablaj, la conectorul echipamentului.</p><p><b>Mentenanță:</b> la schimbarea unui LRU verifici că noul echipament a preluat configurația corectă, după procedura din AMM.</p>',
+38:'<p><b>Identifici:</b> pinii de alimentare ai integratelor sunt în foaia de catalog; CMM dă tipul exact al piesei.</p><p><b>Mentenanță:</b> la banc, un integrat suspect se verifică întâi pe pinii de alimentare.</p>',
+39:'<p><b>Identifici:</b> părțile aceluiași integrat au aceeași referință (U1) cu litere diferite.</p><p><b>Mentenanță:</b> dacă două funcții cad împreună, cauți componenta, conectorul sau priza de masă comune.</p>',
+40:'<p><b>Identifici:</b> pe copia tipărită a schemei marchezi traseul complet al circuitului.</p><p><b>Mentenanță:</b> copia marcată documentează lucrarea; se lucrează pe copie, niciodată pe manualul original.</p>',
+41:'<p><b>Identifici:</b> disjunctorul după etichetă și coordonatele panoului; conectorii după cod; prizele de masă după cod și zonă.</p><p><b>Mentenanță:</b> după remedierea unei prize de masă, măsori rezistența de metalizare, verifici funcționarea ambelor faruri și consemnezi lucrarea.</p>'
+};
+const X2={
+ x0:(x,y)=>`<path class="w" d="M${x-24} ${y}h48M${x} ${y-16}v32"/>`,
+ xh:(x,y)=>`<path class="w" d="M${x-24} ${y}h17a7 7 0 0 1 14 0h17M${x} ${y-16}v32"/>`,
+ xd:(x,y)=>`<path class="w" d="M${x-24} ${y}h48M${x} ${y-16}v32"/><circle class="dt" cx="${x}" cy="${y}" r="4"/>`,
+ xo:(x,y)=>`<path class="w" d="M${x-24} ${y}h48M${x-8} ${y}v-16M${x+8} ${y}v16"/><circle class="dt" cx="${x-8}" cy="${y}" r="4"/><circle class="dt" cx="${x+8}" cy="${y}" r="4"/>`
+};
+const X3={
+ wire:()=>`<path class="w" d="M15 40H125"/>`,wire2:()=>`<path class="w" d="M15 20H50V60H90V30H125"/>`,dotj:()=>`<path class="w" d="M15 40H125M70 40V70"/><circle class="dt" cx="70" cy="40" r="4"/>`,corner:()=>`<path class="w" d="M20 15V55H120"/>`,
+ x0:()=>X2.x0(70,40),xh:()=>X2.xh(70,40),xd:()=>X2.xd(70,40),xo:()=>X2.xo(70,40),tj:()=>`<path class="w" d="M15 40H125M70 40V72"/>`,
+ nlr:()=>`<path class="w" d="M10 40h20"/>`+nl(30,40,'BAT_DIV'),nlp:()=>nl(10,25,'A')+nl(130,55,'A','l'),
+ gstud:()=>`<circle class="s" cx="70" cy="40" r="12"/><path class="w" d="M70 28V8M58 52l-8 12M70 52v14M82 52l8 12"/>`+tx(92,30,'GS','start','sm'),
+ refp:()=>nl(10,32,'+28V')+tx(14,64,'→ 2/B1','start','ref'),busd:()=>`<path class="bus" d="M20 40H120"/>`+[0,1,2,3].map(i=>`<path class="w thin" d="M${30+i*20} 10L${38+i*20} 36"/>`).join(''),busn:()=>`<path class="bus" d="M20 40H120"/>`+tx(70,64,'D[0..7]','middle','ref'),
+ conn:()=>`<rect class="s" x="55" y="10" width="30" height="60"/><path class="w" d="M20 25h35M20 55h35"/>`+tx(70,6,'J1','middle','sm')+tx(65,29,'A','start','sm')+tx(65,59,'B','start','sm'),circ:()=>`<circle class="s" cx="70" cy="40" r="30"/>`+[[0,-16],[14,6],[-14,6]].map(q=>`<circle class="s" cx="${70+q[0]}" cy="${40+q[1]}" r="6"/>`).join('')+`<rect class="fl" x="66" y="6" width="8" height="6"/>`,
+ ser:()=>cp('res',5,40,50,40,{})+cp('res',50,40,95,40,{})+cp('res',95,40,140,40,{}),par:()=>`<path class="w" d="M15 15H125M15 65H125"/>`+[35,70,105].map(x=>cp('res',x,15,x,65,{})).join(''),
+ sig:()=>`<path class="w hl" d="M10 40H130"/><path class="fl" d="M130 40l-10 -6v12z" style="fill:var(--car)"/>`,pwrp:()=>`<path class="w hl2" d="M10 40H130"/>`,
+ tp:()=>`<path class="w" d="M20 50H120M70 50V24"/><circle class="s" cx="70" cy="18" r="7"/>`+tx(84,22,'TP1','start','sm'),jp:()=>[25,70,115].map((x,i)=>`<circle class="s" cx="${x}" cy="40" r="7"/>`).join('')+`<rect x="18" y="30" width="60" height="20" rx="8" fill="var(--car)" opacity=".8"/>`,
+ dnpx:()=>`<rect x="50" y="30" width="40" height="20" fill="none" stroke="var(--mut)" stroke-dasharray="4 3"/>`+tx(70,68,'DNP','middle','ref')+`<path class="w" d="M15 40H50M90 40H125"/>`,ncx:()=>`<path class="w" d="M20 40H70"/>`+xg(78,40)+tx(96,45,'NC','start','ref'),
+ pwrblk:()=>`<rect class="s" x="45" y="15" width="50" height="50"/>`+tx(70,45,'U1C','middle','ref'),mark:()=>`<path class="w hl" d="M15 20H125"/><path class="w hl2" d="M15 60H125"/><path class="w hl3" d="M15 40H125"/>`,
+ splice:()=>`<path class="w" d="M15 40H125M70 40V70"/><circle class="s" cx="70" cy="40" r="7"/>`+tx(70,24,'SP3','middle','sm')
+};
+
+const FF=Object.fromEntries(F.map(f=>[f.n,f]));const IX=Object.fromEntries(F.map((f,i)=>[f.n,i]));
+/* simboluri pentru benzi */
+function stripSvg(k,o={}){
+ if(B[k]&&!['vs','bat','is','ac'].includes(k))return cp(k,10,40,130,40,Object.assign({},o,{l:'',v:o.v||''}))+(o.wip?`<path class="w" d="M70 10V27"/><path class="fl" d="M70 31l-5-9h10z"/>`:'');
+ const m={vs:()=>cp('vs',70,72,70,8,{}),bat:()=>cp('bat',10,40,130,40,{n:o.n||1}),is:()=>cp('is',70,72,70,8,{}),gnd:()=>wr('M70 10V30')+gnd(70,30),sgnd:()=>wr('M70 10V30')+sgnd(70,30),chas:()=>wr('M70 10V30')+chas(70,30),pe:()=>wr('M70 6V18')+pe(70,18),
+ tr:()=>`<path class="w" d="M40 10a7.5 7.5 0 0 1 0 15a7.5 7.5 0 0 1 0 15a7.5 7.5 0 0 1 0 15a7.5 7.5 0 0 1 0 15M100 10a7.5 7.5 0 0 0 0 15a7.5 7.5 0 0 0 0 15a7.5 7.5 0 0 0 0 15a7.5 7.5 0 0 0 0 15M66 8V72M74 8V72"/>`,
+ bridge:()=>`<path class="w" d="M70 8L102 40L70 72L38 40Z"/>`+[[54,24,45],[86,24,135],[54,56,-45],[86,56,-135]].map(q=>`<g transform="translate(${q[0]} ${q[1]}) rotate(${q[2]})"><path class="fl" d="M-6 -6L-6 6L6 0Z"/><path class="w" d="M6 -6v12"/></g>`).join(''),
+ npn:()=>npn(62,40),npnc:()=>npn(62,40,{circle:1}),pnp:()=>pnp(62,40),pnpc:()=>pnp(62,40,{circle:1}),nmos:()=>nmos(66,40),pmos:()=>nmos(66,40,1),
+ oa:()=>`<g transform="translate(14 -16) scale(.68)">${oa(40,82)}</g>`,oa2:()=>`<g transform="translate(14 -16) scale(.68)">${oa(40,82,{top:'−'})}</g>`,
+ ic:()=>`<rect class="s" x="40" y="8" width="60" height="64"/><path class="w" d="M24 24h16M24 56h16M100 40h16"/>`+tx(70,44,'U1','middle','ref'),
+ dip:()=>`<rect class="s" x="35" y="18" width="70" height="44"/><path class="w" d="M35 34a6 6 0 0 1 0 12"/>`+[0,1,2,3].map(i=>`<rect class="fl" x="${45+i*15}" y="62" width="6" height="8"/><rect class="fl" x="${45+i*15}" y="10" width="6" height="8"/>`).join('')+tx(48,78,'1','middle','sm'),
+ vcc:()=>`<path class="w" d="M70 70V30M58 30h24"/>`+tx(70,22,o.v||'+5V','middle','ref'),vee:()=>`<path class="w" d="M70 10V50M58 50h24"/>`+tx(70,68,'VEE','middle','ref'),
+ spdt:()=>`<circle class="dt" cx="30" cy="40" r="3"/><circle class="dt" cx="100" cy="22" r="3"/><circle class="dt" cx="100" cy="58" r="3"/><path class="w" d="M30 40L96 24M10 40h20M100 22h30M100 58h30"/>`,
+ nc:()=>`<circle class="dt" cx="40" cy="40" r="3"/><circle class="dt" cx="100" cy="40" r="3"/><path class="w" d="M10 40h30M100 40h30M40 40L104 50M100 40v12"/>`,
+ spk:()=>`<rect class="s" x="54" y="28" width="12" height="24"/><path class="s" d="M66 28L84 14V66L66 52Z"/>`,mic:()=>`<circle class="s" cx="70" cy="40" r="18"/><path class="w" d="M52 20v40"/>`};
+ return (m[k]||X3[k]||(()=>''))();
+}
+
+/* ---------- RKM ---------- */
+function rkm(c){c=(c||'').trim().replace(/\s/g,'');let m;const R={R:1,r:1,k:1e3,K:1e3,M:1e6},P={p:1e-12,n:1e-9,u:1e-6,'µ':1e-6};
+ const nice=(v,u)=>{for(const[f,s]of[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']])if(v>=f*0.999)return nf(+(v/f).toPrecision(3),2).replace(/,?0+$/,'')+' '+s+u;return '0 '+u;};
+ if(/^\d{3}$/.test(c)){const v=+c.slice(0,2)*10**+c[2];return `${c} = ${c.slice(0,2)} urmat de ${c[2]} zerouri = ${v} pF = <b>${nice(v*1e-12,'F')}</b> (pe un rezistor SMD: ${nice(v,'Ω')})`;}
+ if((m=c.match(/^(\d*)([RrkKM])(\d*)$/))&&(m[1]||m[3]))return `${c} = <b>${nice(+((m[1]||'0')+'.'+(m[3]||'0'))*R[m[2]],'Ω')}</b>`;
+ if((m=c.match(/^(\d*)([pnuµ])(\d*)F?$/))&&(m[1]||m[3]))return `${c} = <b>${nice(+((m[1]||'0')+'.'+(m[3]||'0'))*P[m[2]],'F')}</b>`;
+ return 'Încearcă: R47, 2R2, 4k7, 1M, 4n7, 100µ, 104';}
+
+/* ---------- pagina ---------- */
+const S={};
+const main=document.getElementById('fise');
+main.innerHTML=F.map(f=>`<section class="band fisa" id="f${f.n}"><div class="wrap">
+<div class="fh"><span class="no">${f.lab||f.n}</span><h2>${f.t}</h2></div>
+<p class="from">${f.from}</p>
+<div class="lab"><div class="sheet"><svg id="sv${f.n}" viewBox="0 0 760 ${f.h||310}" role="img" aria-label="Circuitul interactiv al fișei ${f.n}"></svg></div>
+<div class="ctl"><div class="k">Schimbă și urmărește</div><div id="c${f.n}"></div><div id="o${f.n}" aria-live="polite"></div></div></div>
+${ADD[f.n]?addH(ADD[f.n]):''}<div class="three"><div><h3>De ce funcționează așa</h3>${f.why}</div><div><h3>Ce măsori</h3>${f.meas}${insH(ADD[f.n])}</div><div class="av"><h3>Pe avion</h3><p>${f.av}</p></div><div class="av"><h3>Identificare și mentenanță</h3>${MT[f.n]}</div></div>
+<div class="strip">${f.strip.map(q=>`<figure><svg viewBox="0 0 140 80" aria-hidden="true">${stripSvg(q[0],q[2]||{})}</svg><figcaption>${q[1]}</figcaption></figure>`).join('')}</div>
+<p class="next">${f.next}</p>
+
+</div></section>`).join('');
+function ctlHtml(f){const s=S[f.n];return f.ctl.map(c=>c.o?`<div class="row"><label>${c.l}</label><div class="seg">${c.o.map(o=>`<button class="chip" data-f="${f.n}" data-k="${c.k}" data-v="${o[0]}" aria-pressed="${String(s[c.k])===String(o[0])}">${o[1]}</button>`).join('')}</div></div>`:`<div class="row"><label for="r${f.n}${c.k}">${c.l} <b id="b${f.n}${c.k}">${c.f(s[c.k])}</b></label><input type="range" id="r${f.n}${c.k}" data-f="${f.n}" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.st}" value="${s[c.k]}"></div>`).join('');}
+function upd(n,full){const f=FF[n],s=S[n];let r;try{r=f.calc(s);document.getElementById('sv'+n).innerHTML=f.draw(s,r);document.getElementById('o'+n).innerHTML=f.out(s,r);if(f.after)f.after(s);}catch(e){document.getElementById('o'+n).textContent='Eroare de calcul: '+e.message;}
+ if(full){document.getElementById('c'+n).innerHTML=ctlHtml(f);}
+ else{f.ctl.forEach(c=>{if(c.o)document.querySelectorAll(`#c${n} .chip[data-k="${c.k}"]`).forEach(b=>b.setAttribute('aria-pressed',String(s[c.k])===b.dataset.v));else document.getElementById('b'+n+c.k).textContent=c.f(s[c.k]);});}}
+F.forEach(f=>{S[f.n]=Object.assign({},f.st);upd(f.n,true);});
+main.addEventListener('input',e=>{const t=e.target;if(t.type!=='range')return;S[t.dataset.f][t.dataset.k]=+t.value;upd(+t.dataset.f);});
+main.addEventListener('click',e=>{const b=e.target.closest('.chip[data-f]');if(!b)return;const s=S[b.dataset.f],c=FF[b.dataset.f].ctl.find(q=>q.k===b.dataset.k);s[b.dataset.k]=typeof c.o[0][0]==='number'?+b.dataset.v:b.dataset.v;upd(+b.dataset.f);});
+
+/* harta și navigarea */
+const G=[];F.forEach(f=>{const g=G.find(q=>q.g===f.g);g?g.n.push(f.n):G.push({g:f.g,n:[f.n]});});
+let m='',x=40;const step=56;m+=`<path class="w" d="M40 70H${40+(F.length-1)*step}"/>`;
+G.forEach(g=>{const x0=40+IX[g.n[0]]*step,x1=40+IX[g.n[g.n.length-1]]*step;m+=`<path class="w" d="M${x0} 104V112H${x1}V104"/>`+tx((x0+x1)/2,132,g.g,'middle','grp');});
+F.forEach(f=>{const X=40+IX[f.n]*step;m+=`<a href="#f${f.n}" class="st"><circle cx="${X}" cy="70" r="17"/><text class="n" x="${X}" y="74.5" text-anchor="middle">${f.lab||f.n}</text></a>`;});
+m+=tx(40,30,'Drumul prin modul: de la conductorul ideal la o pagină reală din manualul de cablaj','start','');
+document.getElementById('map').innerHTML=m;
+document.getElementById('jump').innerHTML=F.map(f=>`<a href="#f${f.n}" title="${f.t}">${f.lab||f.n}</a>`).join('');
+try{applyGlossary(document.getElementById('fise'),'svg,h1,h2,h3,.prof,nav,.ctl,figcaption,.strip,button,label,script,style',document.getElementById('glm'),null,F.map(f=>[f.from,f.why,f.meas,f.av,f.next].join(' ')).join(' ')+' '+Object.values(MT).join(' ')+' '+Object.values(ADD).flat().join(' '));}catch(e){console.error(e)}
+
+/* EDB: înregistrarea progresului (rulează în pagina modulului) */
+{
+const MOD=2, HUB='index.html';
+const EMB=window.parent!==window;
+const post=o=>{if(EMB)try{parent.postMessage(Object.assign({t:'edb',mod:MOD},o),'*');}catch(e){}};
+const FX=(typeof FF!=='undefined')?FF:Object.fromEntries(F.map(f=>[f.n,f]));
+const css=document.createElement('style');
+css.textContent=`.aqz{margin-top:16px;border:1.5px solid var(--rule);padding:12px 14px;max-width:100ch}.aqz .aq{margin:6px 0 12px}.aqz .seg{display:flex;flex-direction:column;gap:6px;margin:6px 0}.aqz .seg .chip{text-align:left;justify-content:flex-start;white-space:normal;height:auto;min-height:36px}.aqz .qa{font-size:15px;color:var(--mut)}.aqz button[disabled]{cursor:default}
+.trkst{display:inline-block;font-size:13px;padding:2px 8px;border:1px solid var(--rule);margin:0 0 8px;color:var(--mut)}.trkst.ok{border-color:var(--grn);color:var(--grn)}
+.trkfoot{border-top:2px solid var(--ink,currentColor);margin-top:30px;padding:18px 0}.trkfoot a{font-weight:700}`;
+document.head.appendChild(css);
+/* 1. întrebări de verificare generate din „Precizări tehnice” (Modulele 1–4) */
+const hsh=(n,i)=>((n*2654435761+i*40503)>>>0);
+if(typeof ADD!=='undefined'){
+  const keys=Object.keys(ADD).map(Number);
+  const pick=(n,col)=>{const own=ADD[n][col];if(!own||own==='—')return null;
+    const pool=[...new Set(keys.filter(m=>m!==n).map(m=>ADD[m][col]).filter(x=>x&&x!=='—'&&x!==own))];
+    const d=[];let i=0;while(d.length<2&&pool.length){const j=hsh(n,i++ + col)%pool.length;d.push(pool.splice(j,1)[0]);}
+    const o=[own,...d];const r=hsh(n,col)%o.length;[o[0],o[r]]=[o[r],o[0]];return {o,k:o.indexOf(own)};};
+  document.querySelectorAll('section.fisa').forEach(sec=>{
+    const n=+sec.id.slice(1);if(!ADD[n])return;
+    const Q=[['Ce face blocul din această fișă?',pick(n,2)],['Ce iese din bloc (mărimea de ieșire)?',pick(n,4)]].filter(q=>q[1]);
+    if(!Q.length)return;
+    const box=document.createElement('div');box.className='aqz';
+    box.innerHTML='<b>Verifică-te.</b> Un singur răspuns e înregistrat ca prima încercare.'+Q.map((q,i)=>`<div class="aq" data-n="${n}" data-i="${i}" data-k="${q[1].k}"><div>${i+1}. ${q[0]}</div><div class="seg">${q[1].o.map((o,j)=>`<button class="chip aqb" data-j="${j}">${o}</button>`).join('')}</div><div class="qa"></div></div>`).join('');
+    const nx=sec.querySelector('.next');nx?nx.before(box):sec.querySelector('.wrap').appendChild(box);
+  });
+  document.addEventListener('click',e=>{const b=e.target.closest('.aqb');if(!b)return;const q=b.closest('.aq'),k=+q.dataset.k,j=+b.dataset.j,ok=j===k;
+    q.querySelectorAll('.aqb').forEach((x,i)=>{x.disabled=true;x.style.borderColor=i===k?'var(--grn)':(i===j?'var(--car)':'');});
+    q.querySelector('.qa').innerHTML=ok?'<b style="color:var(--grn)">Corect.</b>':'<b style="color:var(--car)">Nu e corect.</b> Răspunsul corect e marcat cu verde; recitește blocul „Precizări tehnice”.';
+    post({ev:'ans',n:+q.dataset.n,key:q.dataset.n+'-a'+q.dataset.i,ok});});
+}
+/* 2. răspunsurile din paginile existente (M5: .qb, M6: .exo/.exc) */
+document.addEventListener('click',e=>{
+  const qb=e.target.closest('.qb');
+  if(qb){const box=qb.closest('.qz');setTimeout(()=>{const t=box.querySelector('.qa').textContent;if(t)post({ev:'ans',n:+box.dataset.f,key:box.dataset.f+'-q',ok:t.startsWith('Corect')});},0);return;}
+  const ex=e.target.closest('.exq');if(!ex)return;
+  const key=ex.dataset.f+'-'+ex.dataset.i;
+  if(e.target.closest('.exs')){post({ev:'sol',n:+ex.dataset.f,key});return;}
+  if(e.target.closest('.exo')||e.target.closest('.exc'))setTimeout(()=>{const t=ex.querySelector('.exr').textContent;if(t.startsWith('Corect'))post({ev:'ans',n:+ex.dataset.f,key,ok:true});else if(t.startsWith('Nu e corect'))post({ev:'ans',n:+ex.dataset.f,key,ok:false});},0);
+},false);
+/* 3. interacțiunea cu simularea */
+const act=new Set();
+const onAct=el=>{const s=el.closest('section.fisa');if(!s)return;const n=+s.id.slice(1);if(act.has(n))return;act.add(n);post({ev:'act',n});};
+document.addEventListener('click',e=>{const c=e.target.closest('.chip[data-f]');if(c&&!c.classList.contains('qb'))onAct(c);});
+document.addEventListener('input',e=>{if(e.target.type==='range')onAct(e.target);});
+/* 4. fișa parcursă: vizibilă cel puțin 4 s */
+const seen=new Set(),tm={};
+const io=new IntersectionObserver(es=>es.forEach(en=>{const n=+en.target.id.slice(1);if(seen.has(n))return;
+  if(en.isIntersecting){tm[n]=setTimeout(()=>{seen.add(n);post({ev:'seen',n});io.unobserve(en.target);},4000);}else clearTimeout(tm[n]);}),{threshold:0.3});
+document.querySelectorAll('section.fisa').forEach(s=>io.observe(s));
+/* 5. inventarul modulului și starea primită de la platformă */
+const inv=()=>{const sh=[...document.querySelectorAll('section.fisa')].map(s=>+s.id.slice(1));const keys=[];
+  document.querySelectorAll('.aq').forEach(q=>keys.push(q.dataset.n+'-a'+q.dataset.i));
+  document.querySelectorAll('.qz[data-f]').forEach(q=>keys.push(q.dataset.f+'-q'));
+  document.querySelectorAll('.exq').forEach(q=>keys.push(q.dataset.f+'-'+q.dataset.i));
+  return {sheets:sh,keys};};
+window.__edbInv=inv;
+window.addEventListener('message',e=>{const d=e.data;if(!d||d.t!=='edb-state'||d.mod!==MOD)return;
+  document.querySelectorAll('section.fisa').forEach(s=>{const n=+s.id.slice(1);let p=s.querySelector('.trkst');
+    if(!p){p=document.createElement('div');p.className='trkst';const h=s.querySelector('h2');(h||s.querySelector('.wrap').firstChild).before(p);}
+    const ks=Object.keys(d.a||{}).filter(k=>k.split('-')[0]==String(n));const ok=ks.filter(k=>d.a[k][0]==='c'||d.a[k][0]==='r').length;
+    const v=(d.v||[]).includes(n);p.className='trkst'+(v?' ok':'');p.textContent=(v?'✓ parcursă':'neparcursă')+(ks.length?` · răspunsuri: ${ok} corecte din ${ks.length}`:'');});});
+post({ev:'hello',inv:inv()});
+/* 6. legătura de la final */
+const ft=document.createElement('section');ft.className='band';ft.innerHTML=`<div class="wrap trkfoot">`+(EMB?`<b>Progresul tău se înregistrează automat.</b> Revii la cuprins din bara de sus.`:`<b>Înregistrarea progresului.</b> Parcurge modulul din platforma cursului, cu codul tău de student, ca profesorul să vadă ce ai parcurs și cum ai răspuns: `+(HUB?`<a href="${HUB}"${HUB.startsWith('https://')?' target="_blank" rel="noopener"':''}>deschide platforma</a>.`:'linkul îl primești de la profesor.'))+`</div>`;
+(document.querySelector('footer')||document.body).before?document.body.appendChild(ft):0;
+}
+
+}
+</script>

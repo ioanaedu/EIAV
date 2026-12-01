@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Progresul studenților · EIAV-DS-33</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Progresul studenților</h1>
+      <p class="lead">Ce a parcurs fiecare student și cum a răspuns, pe module și pe fișe. Datele vin din foaia Google „Progres”; numele și grupa le completați acolo, în dreptul fiecărui ID.</p>
+    </div>
+    <div class="cart">
+      <div>Disciplina</div><div>Măsurări electrice și electronice</div>
+      <div>Cod</div><div>EIAV-DS-33</div>
+      <div>Pagina</div><div>panoul profesorului</div>
+    </div>
+  </div>
+</div></header>
+<main class="band" style="padding-top:0"><div class="wrap">
+  <form class="gate" id="gate" autocomplete="off">
+    <h2>Parola profesorului</h2>
+    <label for="pPar">Parolă</label><input id="pPar" type="password" required>
+    <div class="row" style="margin-top:14px"><button class="pri" type="submit" id="pBtn">Deschide</button></div>
+    <div class="err" id="pErr" role="alert"></div>
+  </form>
+  <section id="pProf" class="hidden">
+    <div class="row" style="margin-top:16px">
+      <label for="fGr" style="margin:0">Grupa</label><select id="fGr" style="width:auto"><option value="">toate</option></select>
+      <label for="fQ" style="margin:0">Caută</label><input id="fQ" style="width:200px" placeholder="ID sau nume">
+      <label style="margin:0;display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="fAll" style="width:auto"> arată și ID-urile nefolosite</label>
+      <button type="button" id="rel">Reîncarcă</button>
+      <button type="button" id="csv">Exportă CSV</button>
+      <span id="pCount" style="font-size:13px;color:var(--mut)"></span>
+    </div>
+    <div class="tw"><table><thead id="tH"></thead><tbody id="tB"></tbody></table></div>
+    <p class="leg">În fiecare celulă: fișe parcurse / total, apoi răspunsuri corecte la prima încercare / total întrebări. Verde: modul terminat și cel puțin 70 % corect din prima; galben: în lucru; roșu: sub 50 % corect din prima. Apasă pe un rând pentru detalii pe fișe.</p>
+    <div id="det" class="det hidden"></div>
+  </section>
+</div></main>
+<script src="config.js"></script>
+<script src="comun.js"></script>
+<script>
+let ROS=[],STS={},PAR='',sortK='cod',sortD=1,selId=null;
+function cls(s){if(!s.ans&&!s.v)return '';const q=s.ans?s.c/s.ans:1;if(s.done&&q>=.7)return 'ok';if(s.ans&&q<.5)return 'bad';return 'mid';}
+function rows(){return ROS.map(r=>{const st=STS[r.cod]||null;return Object.assign({},r,{st,m:(st&&st.m)||{},t:st&&st.t||0,_a:statAll((st&&st.m)||{})});});}
+async function load(){$('pBtn').disabled=true;$('pErr').textContent='';
+  try{const r=await api({a:'admin',parola:PAR});if(!r.ok)throw new Error(r.err);ROS=r.roster;STS=r.st||{};
+    $('gate').classList.add('hidden');$('pProf').classList.remove('hidden');render();}
+  catch(e){$('pErr').textContent=e.message;}$('pBtn').disabled=false;}
+$('gate').addEventListener('submit',e=>{e.preventDefault();PAR=$('pPar').value;load();});
+$('rel').onclick=load;
+function render(){const gs=[...new Set(ROS.map(r=>r.grupa).filter(Boolean))].sort();const fg=$('fGr').value;
+  $('fGr').innerHTML='<option value="">toate</option>'+gs.map(g=>`<option${g===fg?' selected':''}>${esc(g)}</option>`).join('');
+  const q=$('fQ').value.trim().toLowerCase();
+  let R=rows().filter(r=>($('fAll').checked||r.nume||r._a.v||r._a.ans)).filter(r=>(!fg||r.grupa===fg)&&(!q||r.cod===q||String(r.nume).toLowerCase().includes(q)));
+  const key={cod:r=>+r.cod,nume:r=>String(r.nume),grupa:r=>String(r.grupa),tot:r=>pct(r._a.v+r._a.ans,r._a.S+r._a.Q),cor:r=>r._a.ans?r._a.c/r._a.ans:-1,t:r=>r.t};
+  MODS.forEach(M=>key['m'+M.k]=r=>{const s=stat(r.m[M.k],M.k);return s.v+s.ans;});
+  R.sort((a,b)=>{const x=key[sortK](a),y=key[sortK](b);return (x>y?1:x<y?-1:0)*sortD;});
+  const inc=R.filter(r=>r._a.v||r._a.ans).length;
+  $('pCount').textContent=`Afișați: ${R.length}; au început: ${inc}, au terminat tot: ${R.filter(r=>r._a.dn===6).length}`;
+  const th=(k,t)=>`<th data-s="${k}" aria-sort="${sortK===k?(sortD>0?'ascending':'descending'):'none'}">${t}${sortK===k?(sortD>0?' ▲':' ▼'):''}</th>`;
+  $('tH').innerHTML='<tr>'+th('cod','ID')+th('nume','Nume')+th('grupa','Grupa')+MODS.map(M=>th('m'+M.k,'M'+M.k)).join('')+th('tot','Parcurs total')+th('cor','Corect din prima')+th('t','Ultima activitate')+'</tr>';
+  $('tB').innerHTML=R.map(r=>`<tr data-id="${esc(r.cod)}"${r.cod===selId?' class="sel"':''}><td><b>${esc(r.cod)}</b></td><td>${esc(r.nume)||'<span style="color:var(--mut)">—</span>'}</td><td>${esc(r.grupa)}</td>`+MODS.map(M=>{const s=stat(r.m[M.k],M.k);return `<td class="c ${cls(s)}"><div class="cell"><span>${s.v}/${s.S} fișe</span><small>${s.c}/${s.Q} corect${s.done?' · terminat':''}</small></div></td>`;}).join('')+
+    `<td class="c">${pct(r._a.v+r._a.ans,r._a.S+r._a.Q)} %</td><td class="c">${r._a.ans?pct(r._a.c,r._a.ans)+' %':'—'}</td><td>${r.t?new Date(r.t).toLocaleString('ro-RO'):'neînceput'}</td></tr>`).join('')||'<tr><td colspan="12">Niciun ID folosit încă. Bifați „arată și ID-urile nefolosite” pentru lista completă.</td></tr>';
+  if(selId){const r=R.find(x=>x.cod===selId);r?detail(r):$('det').classList.add('hidden');}}
+const CODE={c:['✓','corect din prima','ok'],r:['↻','corectat după o greșeală','mid'],g:['✗','greșit','bad']};
+function detail(r){const d=$('det');d.classList.remove('hidden');
+  d.innerHTML=`<h2>ID ${esc(r.cod)}${r.nume?' · '+esc(r.nume):''}</h2>`+MODS.map(M=>{const m=r.m[M.k]||{},a=m.a||{},I=INV[M.k];const s=stat(m,M.k);
+   return `<h3>Modulul ${M.k} · ${M.t} <span style="font-weight:400;color:var(--mut)">(${s.v}/${s.S} fișe; ${s.c} corecte din prima, ${s.r} corectate, ${s.ans-s.c-s.r} greșite, ${s.Q-s.ans} fără răspuns)</span></h3><div class="shg">`+
+   I.sheets.map(n=>{const ks=I.keys.filter(q=>q.split('-')[0]==String(n));const vis=(m.v||[]).includes(n);
+     return `<div class="sh${vis?' v':''}" title="Fișa ${n}${vis?' parcursă':' neparcursă'}"><b>${n}</b>${vis?'✓':'·'}${ks.length?'<br>'+ks.map(q=>{const c=a[q];if(!c)return '<span title="fără răspuns">○</span>';const C=CODE[c[0]];return `<span class="${C[2]}" title="${C[1]}${c.includes('s')?'; a deschis rezolvarea':''}">${C[0]}${c.includes('s')?'ʳ':''}</span>`;}).join(''):''}</div>`;}).join('')+'</div>';}).join('')+
+   '<p class="leg">✓ corect din prima · ↻ corectat după o greșeală · ✗ greșit · ○ fără răspuns · ʳ a deschis rezolvarea înainte de răspunsul corect. Chenar negru: fișă parcursă.</p>';}
+$('tH').addEventListener('click',e=>{const t=e.target.closest('th[data-s]');if(!t)return;const k=t.dataset.s;sortD=sortK===k?-sortD:1;sortK=k;render();});
+$('tB').addEventListener('click',e=>{const t=e.target.closest('tr[data-id]');if(!t)return;selId=t.dataset.id;render();$('det').scrollIntoView({behavior:'smooth',block:'nearest'});});
+$('fGr').onchange=render;$('fAll').onchange=render;$('fQ').oninput=render;
+$('csv').onclick=()=>{const H=['ID','Nume','Grupa',...MODS.flatMap(M=>['M'+M.k+' fișe parcurse','M'+M.k+' corecte din prima','M'+M.k+' răspunse','M'+M.k+' terminat']),'Fișe total','Corecte din prima total','Module terminate','Ultima activitate'];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const L=rows().map(r=>{const a=r._a;return [r.cod,r.nume,r.grupa,...MODS.flatMap(M=>{const s=stat(r.m[M.k],M.k);return [s.v+'/'+s.S,s.c+'/'+s.Q,s.ans+'/'+s.Q,s.done?'da':'nu'];}),a.v+'/'+a.S,a.c+'/'+a.Q,a.dn+'/6',r.t?new Date(r.t).toLocaleString('ro-RO'):''].map(q).join(';');});
+  const b=new Blob(['﻿'+[H.map(q).join(';'),...L].join('\r\n')],{type:'text/csv'});const u=URL.createObjectURL(b);const x=document.createElement('a');x.href=u;x.download='progres_EIAV-DS-33.csv';document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);};
+</script>
+</body>
+</html>
