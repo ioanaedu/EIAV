@@ -104,3 +104,5 @@ $('out').onclick=async()=>{if(dirty){clearTimeout(saveT);await save();}LS.del('e
 </script>
 </body>
 </html>
+
+<script>/* parola per ID */(function(){var cod=document.getElementById('gCod');if(!cod)return;var lab=document.createElement('label');lab.setAttribute('for','gPar');lab.textContent='Parola';var inp=document.createElement('input');inp.id='gPar';inp.required=true;inp.maxLength=3;inp.spellcheck=false;inp.setAttribute('autocomplete','off');inp.placeholder='parola (3 caractere)';inp.style.maxWidth='160px';cod.insertAdjacentElement('afterend',inp);cod.insertAdjacentElement('afterend',lab);document.getElementById('gate').addEventListener('submit',function(e){var p=(inp.value||'').trim();if(!p){document.getElementById('gErr').textContent='Introdu parola.';e.preventDefault();e.stopImmediatePropagation();return;}window.__PAR=p;},true);var _api=window.api;window.api=function(q){if(q&&q.a==='login'&&window.__PAR){q.parola=window.__PAR;}return _api(q);};})();</script></script>
